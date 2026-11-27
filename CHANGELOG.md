@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **CLI 하위 에이전트 실행기 `scripts/cli_agent.py`.** Codex 와 Antigravity 를 같은
+  계약으로 부른다 — stdin 을 닫고, 모델을 반드시 받고, 시간 제한이 지나면 프로세스
+  트리째 끊는다(npm 의 codex 는 `.cmd → node → codex.exe` 라 자식만 죽이면 손자가
+  남아 제한이 무의미해진다). 결과가 비면 exit 3. 내용의 좋고 나쁨은 판정하지 않는다.
+- **Antigravity(`agy`) 를 읽기 전용 하위 에이전트로 들였다.** 사장님 결정(2026-11-27):
+  Codex = 구현·이미지 생성, Antigravity = 리뷰·읽기. 실행기가 `agy` 를 항상 plan
+  모드로 돌리고 `--write` 를 거부한다. 헤드리스에서 도구가 권한 거부되면 `agy` 가
+  `SUCCESS` + 빈 응답을 내는데, 실행기는 이를 exit 3 으로 바꾸고 거부된 도구를 적는다.
+- **Codex 이미지 생성 경로.** 내장 이미지 도구로 `/asset-spec` 프롬프트를 그리고
+  `/remove-bg` → `/asset-audit` 로 잇는다. 실측: 256×256 스프라이트 52초,
+  `OPENAI_API_KEY` 불필요. `rules/runtime-modes.md` 에 둘 다 적었다.
+
 ## v0.6.8 — 2026-11-16
 
 Codex 를 하위 에이전트로 다시 자리매김한 릴리스다. 사용량 집계로 안 닿는 스킬 8개를

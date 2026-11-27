@@ -27,8 +27,13 @@ Claude Code runs the studio; Codex is called from here through the Codex CLI —
 `codex exec … < /dev/null` for writes, the companion `task --background` for
 reads, **not** the `codex:codex-rescue` subagent (its end aborts the Codex turn).
 Use it for work in the paths it owns, bounded implementation, a second diagnosis,
-or the R3+ separate review. Pass the model explicitly and verify what it returns
-like any agent's output.
+or the R3+ separate review, and for image generation. Pass the model explicitly
+and verify what it returns like any agent's output.
+
+**Antigravity (`agy`) is a second CLI subagent, read-only** (사장님 2026-11-27):
+reviewing what Codex wrote, second diagnoses, large reads, screenshot judgments.
+It never writes code. Call both through `scripts/cli_agent.py` (stdin closed,
+model required, timeout, exit 3 = no result). Rule: `rules/runtime-modes.md`.
 
 **At session start, the `detect-runtime-mode.sh` hook prints
 `RUNTIME_MODE=<claude|codex|split|invalid>`.** `claude` (full studio, the

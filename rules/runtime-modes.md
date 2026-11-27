@@ -21,7 +21,8 @@ Field-tested in StarDiver (its archived contract § v7.9-c, 2026-09-23):
 
 | Work | Call |
 |---|---|
-| Write — implementation, scenes, assets | `codex exec -C <project> -m <model> "<prompt>" < /dev/null`, as a background Bash job. **Close stdin** — left open, Codex waits for input and stalls (15 minutes lost on 9-23). |
+| Write — implementation, scenes, assets | `python scripts/cli_agent.py codex "<prompt>" --model <m> --effort <e> --cwd <project> --out <file> --write`, as a background Bash job. It closes stdin (left open, Codex waits for input and stalls — 15 minutes lost on 9-23), kills the whole process tree on timeout, and exits 3 when the run produced nothing. The raw form `codex exec -C <project> -m <model> "<prompt>" < /dev/null` still works. |
+| Images — concept art, sprites, icons | Same call with `--write`; ask Codex to use its built-in image tool and copy the result into the project. Verified 2026-11-27: a 256×256 sprite in 52 s with no `OPENAI_API_KEY`, so it draws on the ChatGPT plan quota rather than a per-call API bill **[확인 필요: 한도 소진 규칙]**. Feed it the prompts `/asset-spec` writes, then `/remove-bg` → `/asset-audit`. Give it the project as `--cwd`, not a bare output folder: the user's Codex rules create an `Inbox.md` in whatever root it starts in. |
 | Read — review, cross-check, research | The codex plugin's companion: `codex-companion.mjs task --background "<prompt>"`, then `status` / `result`; or `review` / `adversarial-review`. |
 
 - **Do not call it through the `codex:codex-rescue` subagent.** When that
@@ -60,6 +61,40 @@ Codex output is held to the same rule as any agent's: it describes intent, not
 results. **Read the returned diff and run the gates before reporting done.** A
 Codex review returns findings; you decide what to fix. While Codex is writing,
 nothing else edits its files ([`subagent-collaboration.md`](subagent-collaboration.md) § 2.1).
+
+## Antigravity is a second CLI subagent — reviewer and reader only (2026-11-27)
+
+> 사장님 결정 (2026-11-27): Codex = 구현·이미지 생성, Antigravity = 리뷰·읽기.
+> 두 CLI 가 같은 코드를 나눠 쓰면 충돌과 병합 비용만 늘어나므로 코드는 Codex 만 쓴다.
+
+Antigravity (`agy`, Gemini models) **never writes**. `scripts/cli_agent.py agy`
+always runs it in `--mode plan` and refuses `--write`. Because it never writes,
+it needs no path ownership in `runtime.txt`.
+
+| Use Antigravity for | Why |
+|---|---|
+| Reviewing what Codex wrote | Author (OpenAI) and reviewer (Google) from different vendors — the strongest "not the author" for R3+ ([`verify-route.md`](verify-route.md) § 4) |
+| A second diagnosis when Claude and Codex agree but the bug stays | A third model family does not share both their blind spots |
+| Sweeping large code, logs or docs and reporting back | Reading only, so it can run beside a Codex write without a file conflict |
+| Judging a screenshot (UI layout, visual regressions) | Multimodal read; the verdict still goes through a human or a gate |
+
+Call: `python scripts/cli_agent.py agy "<prompt>" --model <m> --cwd <project> --out <file>`.
+Pick the model by difficulty like Codex: `gemini-3.8-flash-low|medium` for
+reading and summaries, `gemini-4-hydrogen-high` for reviews and diagnosis,
+`-xhigh` only for the hardest. `agy models` lists them.
+
+Two traps, both seen on 2026-11-27:
+
+- **Headless denial looks like success.** Print mode cannot ask for permission,
+  so a shell tool call is auto-denied and `agy` still prints `status: SUCCESS`
+  with an empty response. The runner turns that into exit 3 and names the denied
+  tool. Put «터미널 명령은 쓰지 말고 파일 읽기 도구만 써라» in every prompt. Do not
+  reach for `--dangerously-skip-permissions`: a reader has no need for it.
+- **`agy` not found while `where agy` finds it** means Python was started through
+  the Windows app alias (`WindowsApps\python`), whose sandbox hides
+  `%LOCALAPPDATA%\agy`. Run the interpreter's own `python.exe` instead.
+
+Its output is a subagent's report like Codex's: findings to weigh, not a verdict.
 
 ## The three modes
 

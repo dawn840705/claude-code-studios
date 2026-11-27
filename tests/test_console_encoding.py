@@ -183,6 +183,10 @@ def _sc_repo(*args):
 SCENARIOS = {
     "build_diagnosis_rules.py": [("check", _sc_repo("--check"))],
     "build_quick_rules.py": [("check", _sc_repo("--check"))],
+    # 실제 CLI 를 부르지 않는 경로 — agy 의 --write 거부 메시지(한국어 + em-dash)
+    "cli_agent.py": [("agy-write-refused", lambda tmp: (
+        ["agy", "p", "--model", "m", "--cwd", tmp, "--out",
+         os.path.join(tmp, "o.md"), "--write"], tmp))],
     "check_phase.py": [
         ("ambiguous-track", _sc_check_phase_ambiguous),
         ("gate-report-json", _sc_check_phase_json),
