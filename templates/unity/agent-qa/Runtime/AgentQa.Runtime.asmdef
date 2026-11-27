@@ -1,0 +1,11 @@
+{
+  "name": "AgentQa.Runtime",
+  "rootNamespace": "AgentQa",
+  "references": ["UnityEngine.UI"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "defineConstraints": ["AGENT_QA"],
+  "noEngineReferences": false
+}

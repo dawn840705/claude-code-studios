@@ -180,7 +180,17 @@ def _sc_repo(*args):
 
 
 # 진입점 → 실제 실행 시나리오. `--help` 는 아래에서 전 진입점에 자동으로 덧붙는다.
+def _sc_agent_qa(tmp):
+    # check = Unity 없이 도는 유일한 경로. 한국어 키가 오류 메시지에 그대로 실린다.
+    macro = os.path.join(tmp, "m.json")
+    with open(macro, "w", encoding="utf-8") as f:
+        f.write('{"tc": "TC-상점-01", "scene": "상점", "steps": '
+                '[{"id": 1, "do": "expect", "target": "A", "메모": "x"}]}')
+    return ["check", macro], tmp
+
+
 SCENARIOS = {
+    "agent_qa.py": [("check-invalid-macro", _sc_agent_qa)],
     "build_diagnosis_rules.py": [("check", _sc_repo("--check"))],
     "build_quick_rules.py": [("check", _sc_repo("--check"))],
     # 실제 CLI 를 부르지 않는 경로 — agy 의 --write 거부 메시지(한국어 + em-dash)

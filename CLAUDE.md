@@ -1,6 +1,6 @@
 # Claude Code Studios — Plugin Guide
 
-When this plugin is active, you have access to a full software studio: **45 specialist agents**, 90 workflow skills, and production hooks. The studio covers **both game development and app/web/service development**.
+When this plugin is active, you have access to a full software studio: **45 specialist agents**, 91 workflow skills, and production hooks. The studio covers **both game development and app/web/service development**.
 
 ## 작업 원칙
 
@@ -255,6 +255,6 @@ that is the check that will disagree with you.
 - **Field reports from projects that use this plugin**: they land in `inbox.md` at the repo root. Read the `상태: 대기` entries before planning plugin changes, and update each entry's status as you resolve it — a fix with no commit hash beside it did not happen.
 
 Everything else is in `docs/` — list that directory rather than carrying its index
-here. The two you will want by name: **`docs/skills-reference.md`** (all 90 skills;
+here. The two you will want by name: **`docs/skills-reference.md`** (all 91 skills;
 some, like `/hotfix` and `/localize`, are not workflow steps and appear
 nowhere in the catalog; 8 are deprecated and slash-only until v0.7.0) and **`docs/agent-roster.md`** (one line per agent).

@@ -3,6 +3,16 @@
 ## Unreleased
 
 ### Added
+- **`/qa-play` — 에이전트가 직접 플레이하며 Test Case 를 확인한다 (L1).** ARTEL(artel.kr)의
+  개념만 참고해 직접 만들었다(AGPL 코드는 열지도 가져오지도 않음). 게임 쪽은
+  `templates/unity/agent-qa/` 패키지 하나 — 진입점 `AgentQa.Bridge.Handle(json)`,
+  `AGENT_QA` define 이 없으면 컴파일되지 않아 릴리스 빌드에 안 들어간다. 판정은 브리지가
+  라이브 게임 상태로 평가한 `expect` 만 인정하고, 에이전트의 «통과» 문장은 판정이 아니다.
+  `scripts/agent_qa.py` 가 hera 로 한 스텝씩 보내고(`step`), 통과한 실행을 매크로로 바꾸고
+  (`promote`), 깨끗한 플레이에서 다시 돌린다(`run`, exit 0/2/3). PlayMode 테스트
+  `AgentQa.ReplayTests` 가 `tests/agent-qa/*.json` 을 LLM 없이 재생한다. Unity 6000.6 ·
+  새 Input System 전용 프로젝트에서 실측: 가려진 버튼·비활성 버튼 실패 검출, 재전송
+  중복 클릭 방지, 재생 통과·실패 모두 확인. 키 입력(`press`)·게임 함수(`call`)는 L2.
 - **CLI 하위 에이전트 실행기 `scripts/cli_agent.py`.** Codex 와 Antigravity 를 같은
   계약으로 부른다 — stdin 을 닫고, 모델을 반드시 받고, 시간 제한이 지나면 프로세스
   트리째 끊는다(npm 의 codex 는 `.cmd → node → codex.exe` 라 자식만 죽이면 손자가

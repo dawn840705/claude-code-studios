@@ -1,6 +1,6 @@
 # Available Skills (Slash Commands)
 
-90 slash commands organized by phase. Type `/` in Claude Code to access any of them.
+91 slash commands organized by phase. Type `/` in Claude Code to access any of them.
 A few are cross-listed under more than one section, so the row count is higher
 than the command count.
 
@@ -91,6 +91,7 @@ than the command count.
 |---------|---------|
 | `/qa-plan` | Generate a QA test plan for a sprint or feature |
 | `/smoke-check` | Run critical path smoke test gate before QA hand-off |
+| `/qa-play` | Agent plays a Unity test case in Editor Play mode through the in-game bridge (`templates/unity/agent-qa/`); the bridge's `expect` answer is the verdict, and a passing run becomes an LLM-free replay |
 | `/soak-test` | **Deprecated — removal in v0.7.0.** Generate a soak test protocol for extended play sessions |
 | `/regression-suite` | Map test coverage to GDD critical paths, identify fixed bugs without regression tests |
 | `/test-setup` | Scaffold the test framework and CI/CD pipeline for the project's engine |
