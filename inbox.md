@@ -214,3 +214,21 @@ install claude-code-studios@game-studios project 0.6.7 C:\StarDiver True
 install claude-code-studios@game-studios project 0.6.7 C:\Projects\StarDiver True
 skillListingBudgetFraction in user settings: False
 ```
+
+## 2026-11-27 · 출처: 이 저장소 세션 (에이전트 플레이 QA 설계 회의 + 스파이크)
+- **무슨 일**: 사장님이 «ARTEL 서비스를 쓰려는 게 아니라 독립 솔루션을 만들려는 것»이라고 정했다. ARTEL(artel.kr, Unity 게임 QA 에이전트)은 **개념만** 참고한다. 서버·CLI·플러그인은 AGPL-3.0이므로 코드·스킬 문구는 열지도 베끼지도 않는다. 기술 디렉터와 QA 리드 회의로 정한 설계는 아래와 같다.
+  - 게임 쪽 진입점은 C# 함수 하나 `Bridge.Handle(json) → json`이다. 대화형 실행은 `hera-agent-unity exec`로 에디터 플레이 중에 호출하고, CI 리플레이는 PlayMode 테스트가 직접 호출한다(LLM 없음).
+  - 배포는 소스 패키지 `templates/unity/agent-qa/`를 게임의 `Packages/com.ccs.agent-qa/`로 복사하는 방식이다. asmdef `defineConstraints: ["AGENT_QA"]`로 릴리스 빌드에서 빠진다. split 프로젝트에서는 설치를 Codex가 맡는다.
+  - 스킬은 `/qa-play` 하나만 만든다. TC는 `production/qa/cases/TC-*.md`(필드: scene·precondition·steps·expected·oracle·source·status), 실행 기록은 `production/qa/agent-runs/<날짜>-<TC>/`(result·steps·실패 스크린샷 최대 3장·review.md), 리플레이 스크립트는 `tests/agent-qa/*.json`(동사 click·press·call·wait_until·expect·checkpoint, 루프 없음, wait 30초·전체 300초 상한)에 둔다.
+  - 판정은 브리지가 평가한 `expect`만 인정한다. 에이전트가 쓴 «통과»는 판정이 아니다. exit 0 통과 · 1 사람 확인 필요 · 2 실패 · 3 실행 불가. TC 승인과 run 검토는 사람이 한다. 명령마다 `id`를 붙여 재시도해도 같은 입력이 두 번 들어가지 않게 한다.
+  - 연결: qa-plan이 TC를 파생하고, team-qa Phase 6이 먼저 돌리고, story-done이 exit code를 읽고, bug-report는 실패 스텝으로 초안을 쓴다. smoke-check·playtest-report와는 겹치지 않게 한다.
+- **스파이크 결과** (2026-11-27, 버리는 프로젝트 `D:\Spikes\agent-qa-spike`, Unity 6000.6.8f1, 새 Input System 전용 `activeInputHandler: 1`, hera connector-0.3.0, CLI v0.3.25):
+  - L1 «플레이 중 exec로 런타임 상태 읽기»: **PASS.** `OK play 353 True t=1.44` → 3초 뒤 `OK play 1265 True t=5.04`. 런타임 어셈블리(`Assembly-CSharp`)의 static 값이 증가했고 플레이도 끊기지 않았다.
+  - 가상 키보드(`InputSystem.AddDevice<Keyboard>` + `QueueStateEvent`)로 `<Keyboard>/space` InputAction 발동: **Game 뷰에 포커스가 있으면 PASS**(performed 0→1→2→3, device=AgentQA). **Scene 뷰에 포커스가 있으면 FAIL**(3에서 그대로). `editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView`나 `backgroundBehavior = IgnoreFocus`로 바꿔도 FAIL이었다. `hera-agent-unity manage_editor focus --type GameView`로 포커스를 되돌리면 다시 PASS(3→4). → **브리지는 입력을 넣기 전에 Game 뷰 포커스를 강제해야 한다.**
+  - `ScreenCapture.CaptureScreenshot`: **PASS.** 플레이 중 1920×1080 PNG가 생성됐다.
+  - 함정 1: hera `exec`는 기본으로 `APPROVAL_REQUIRED`(risk_class arbitrary_code)를 돌려준다. 스파이크에서는 `--yes`로 넘겼다. `/qa-play`에서 승인을 어떻게 처리할지는 정해야 한다.
+  - 함정 2: `InputSystem.GetDevice<T>(string)`의 문자열은 이름이 아니라 usage다. 이름으로 찾으려면 `InputSystem.devices`를 돌아야 한다.
+  - 함정 3: `EditorApplication.Exit` 호출은 `OPERATION_OUTCOME_UNKNOWN`을 돌려준다(응답 전에 에디터가 종료됨). 프로세스가 사라진 것으로 종료를 확인했다.
+  - 확인하지 않은 것: PlayerInput 컴포넌트·컨트롤 스킴이 가상 장치를 받아들이는지, URP 프로젝트, 마우스·UI 레이캐스트 클릭, 구 Input Manager 프로젝트.
+- **제안**: L1(브리지·snapshot·UI 클릭·expect·`/qa-play`·리플레이 러너)을 진행할 수 있다. 입력 주입 앞에 Game 뷰 포커스 단계를 필수로 넣는다. 다음 스파이크는 PlayerInput·URP(StarDiver 복사본)다.
+- **상태**: 보류 (L1 구현 착수 여부 = 사장님 결정. Cannon_Kingdom은 홀드 중이라 시험 대상에서 뺀다)
