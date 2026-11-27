@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.6.9 — 2026-11-27
+
+에이전트가 직접 게임을 플레이하며 확인하는 `/qa-play` 와, Codex·Antigravity 를 같은
+계약으로 부르는 CLI 하위 에이전트 실행기를 넣은 릴리스다.
 
 ### Added
 - **`/qa-play` — 에이전트가 직접 플레이하며 Test Case 를 확인한다 (L1).** ARTEL(artel.kr)의
