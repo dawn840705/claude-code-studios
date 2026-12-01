@@ -1,6 +1,6 @@
 ---
 name: remove-bg
-description: "Remove image backgrounds via the remove.bg API — single image, folder batch, or straight from the asset manifest. Enforces the /api-cost-gate 4-point disclosure before any paid call, runs scripts/removebg.py (exit code is the verdict), and writes results back to design/assets/asset-manifest.md. Use when the user says 'remove background', '배경 제거', '누끼', 'cut out', 'transparent PNG', or wants sprite/product/character art alpha-cut for production."
+description: "Remove image backgrounds via remove.bg (cost-gated): one file, a folder or the asset manifest. Use when the user says 'remove background', '배경 제거', '누끼' or 'transparent PNG'."
 argument-hint: "<file | folder | url | manifest:<context>> [--size preview|full] [--type auto|person|product|car] [--out <dir>] [--execute]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion

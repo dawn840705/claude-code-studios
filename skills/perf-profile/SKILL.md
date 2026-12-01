@@ -1,6 +1,6 @@
 ---
 name: perf-profile
-description: "Structured performance profiling workflow. Identifies bottlenecks, measures against budgets, and generates optimization recommendations with priority rankings."
+description: "Profile performance, find bottlenecks against budgets and rank optimizations. Use when frame rate, load time or memory is a problem."
 argument-hint: "[system-name or 'full']"
 user-invocable: true
 agent: performance-analyst

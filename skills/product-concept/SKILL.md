@@ -1,6 +1,6 @@
 ---
 name: product-concept
-description: "Guided authoring of the product-level concept document for an app/web/service project — problem statement, target users, value proposition, differentiation, and scope tiers — written to product/prd/product-concept.md. This is the document every feature PRD is derived from, so run it before /create-prd. Use when starting a product-track project, when /create-prd or /gate-check reports the product concept is missing, or when the user says 'define the product', 'what are we building', 'write the product concept'. Do NOT use for a game concept (that is /brainstorm → design/gdd/game-concept.md), and do NOT use for a single feature's requirements (that is /create-prd)."
+description: "Guided product concept (problem, users, value, scope) written to product/prd/product-concept.md. Use when starting an app/web/service project, before /create-prd. Not for games (/brainstorm)."
 argument-hint: "[product name or one-line idea] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, WebSearch, Task, AskUserQuestion

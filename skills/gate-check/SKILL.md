@@ -1,6 +1,6 @@
 ---
 name: gate-check
-description: "Validate readiness to advance between development phases, on either track. Produces a PASS/CONCERNS/FAIL verdict with specific blockers and required artifacts. Use when user says 'are we ready to move to X', 'can we advance to production', 'check if we can start the next phase', 'pass the gate'."
+description: "PASS/CONCERNS/FAIL readiness check between phases on either track. Use when the user asks 'are we ready to move to X' or 'pass the gate'."
 argument-hint: "[target-phase — game: systems-design | technical-setup | pre-production | production | polish | release · product: architecture | build | hardening | ship | growth] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Task, AskUserQuestion

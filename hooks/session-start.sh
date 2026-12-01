@@ -108,18 +108,27 @@ echo "work-records: one fact, one home (commit / session state / minutes / lesso
 # --- Skill listing budget ---
 # The host lists skill names + descriptions under a budget. Reported default:
 # 1% of context (StarDiver, 2026-09-19 — not in the host docs as of 2026-10).
-# At ~24K characters this plugin's 90 descriptions overflow it, and the skills
-# past the cut-off lose their description and stop auto-triggering, with no
+# At ~24K characters this plugin's 90 descriptions overflowed it, and the skills
+# past the cut-off lost their description and stopped auto-triggering, with no
 # warning anywhere. That cut hit every team-* orchestrator for a month.
+# v0.6.10 trimmed the descriptions to ~12K, so this only warns if they grow back.
+# Measured cut (2026-12-01, v0.6.7 install, no setting): descriptions shown up to
+# review-all-gdds = 15,657 bytes, scope-check onward name-only.
+# shortcut: the budget is shared with every other installed skill, so this is a
+# margin below one measurement, not the host's rule; re-measure when it moves.
+PLUGIN_DESC_BUDGET=14000
 if ! grep -qs '"skillListingBudgetFraction"' .claude/settings.json .claude/settings.local.json \
         "$HOME/.claude/settings.json" 2>/dev/null; then
     PLUGIN_SKILLS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd)/skills"
     # disable-model-invocation skills are not listed to the model, so they cost no budget.
+    # mawk counts bytes, so Korean descriptions count ~3x: errs toward warning.
     DESC_CHARS=$(awk 'FNR == 1 { if (f) n += d; d = 0; f = 1 }
                       /^description:/ { d = length($0) - 13 }
                       /^disable-model-invocation: *true/ { f = 0 }
                       END { if (f) n += d; print n + 0 }' \
                      "$PLUGIN_SKILLS"/*/SKILL.md 2>/dev/null)
+fi
+if [ "${DESC_CHARS:-0}" -gt "$PLUGIN_DESC_BUDGET" ]; then
     echo ""
     echo "=== Skill listing budget ==="
     echo "WARNING: no skillListingBudgetFraction set; this plugin's skill descriptions total ~${DESC_CHARS} chars."

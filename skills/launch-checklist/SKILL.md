@@ -1,6 +1,6 @@
 ---
 name: launch-checklist
-description: "Complete launch readiness validation covering every department: code, content, store, marketing, community, infrastructure, legal, and go/no-go sign-offs."
+description: "Launch readiness across every department (code, content, store, marketing, community, infra, legal) with go/no-go sign-offs. Use right before launch."
 argument-hint: "[launch-date or 'dry-run']"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write

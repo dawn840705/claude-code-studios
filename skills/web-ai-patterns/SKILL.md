@@ -1,6 +1,6 @@
 ---
 name: web-ai-patterns
-description: "Field-proven reusable patterns for web+AI (SaaS) development — LLM orchestration, i18n-safe output parsing, no-loss cost/usage gating, stored-token recurring billing, webhook idempotency, and document-store data modeling. Source: SpecForge (Next.js + Firebase + Claude API + PortOne). Use when building an AI-backed web/service product and you want battle-tested reference patterns instead of reinventing them."
+description: "Proven web+AI SaaS patterns: LLM orchestration, cost gating, recurring billing, webhook idempotency, data modeling. Use when building an AI-backed web product."
 argument-hint: "[ai | monetization | data]"
 user-invocable: true
 allowed-tools: Read, Grep, Glob

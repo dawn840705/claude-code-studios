@@ -1,6 +1,6 @@
 ---
 name: lesson-log
-description: "교육용 노하우 기록 — 최근 작업에서 강의 가치가 있는 레슨을 추출해 Documents/Lessons/ 에 표준 포맷으로 기록하고 INDEX 를 갱신한다. 모든 프로젝트는 교육 자료(바이브 코딩 강의 소스)라는 스튜디오 원칙의 실행 도구."
+description: "최근 작업에서 강의 가치가 있는 레슨을 Documents/Lessons/ 에 기록하고 INDEX 를 갱신한다. 함정이나 뒤집힌 가정 같은 배울 거리가 생겼을 때 쓴다."
 argument-hint: "[주제 또는 비워두면 최근 작업에서 자동 추출]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit

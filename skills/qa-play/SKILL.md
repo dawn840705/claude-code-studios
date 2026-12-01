@@ -1,6 +1,6 @@
 ---
 name: qa-play
-description: "Let the agent play a Unity game in Editor Play mode and check one test case through the in-game bridge (templates/unity/agent-qa + scripts/agent_qa.py): read the UI, click, verify expected state, keep evidence, and turn a passing run into a replay that CI runs without an LLM. Use when an acceptance criterion can only be confirmed by playing (Integration/UI stories), or when the user says 'play-test this TC', '에이전트 QA', '플레이해서 확인해'. Not for logic a unit test can cover, human playtest notes (/playtest-report) or the build gate (/smoke-check)."
+description: "Agent plays a Unity game through the in-game bridge to check one test case and saves a replay CI can run. Use when a criterion can only be confirmed by playing ('에이전트 QA'). Not for unit-testable logic."
 argument-hint: "<TC id | story path> [--project <unity project path>] [--replay]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion

@@ -1,6 +1,6 @@
 ---
 name: socratic
-description: "Socratic tutoring — guides the learner to an answer through questions and never states it, not even when asked directly. Use when the user types /socratic, writes 소크라테스 or socratic, or asks to be taught, quizzed, or walked through something they want to understand rather than have done. Works on any readable asset: a GDD, an ADR, a story, a lesson file, a config, or source code. Do NOT use it when the user wants work performed, a decision made, or a fact looked up — and it yields to a direct answer the moment the question touches data loss, security, money, or a live incident."
+description: "Socratic tutoring: guide the learner with questions and never give the answer. Use when the user says /socratic or 소크라테스, or asks to be taught or quizzed. Not when they want work done or a fact looked up."
 argument-hint: "[file, path, or concept to be taught]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep

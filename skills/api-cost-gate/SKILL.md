@@ -1,6 +1,6 @@
 ---
 name: api-cost-gate
-description: "Pre-flight cost approval gate for any paid AI API call (image / 3D / audio / video / text generation services). Forces explicit 4-point disclosure (call type / cost estimate / purpose / use) before invocation. Use before any Suno/ElevenLabs/Midjourney/OpenAI/Tripo/etc. paid call. Use when user says 'check cost first', 'cost gate', 'approve API call'."
+description: "4-point cost disclosure before any paid AI API call (image, audio, video, 3D, text). Use before Suno, ElevenLabs, OpenAI, Tripo and similar calls, or when the user says 'check cost first'."
 argument-hint: "<service-name> <call-description>"
 user-invocable: true
 allowed-tools: Read, Bash

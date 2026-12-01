@@ -1,6 +1,6 @@
 ---
 name: video-brief
-description: "Plan a video before anyone captures footage — purpose, structure, shot list, rights, and the target platform's live requirements. Use when the user says 'we need a trailer', 'make a store video', 'a demo video for the landing page', 'a short for TikTok', or before a store submission that needs a preview video. Produces a brief and a shot list; it does NOT edit video and does NOT write copy for a finished cut. Do not use to cut existing footage — that is the external video-use tool (docs/video-production-sources.md), and do not use for still store assets."
+description: "Plan a video before capture: purpose, structure, shot list, rights, platform rules. Use when the user needs a trailer, store or demo video. Not for editing footage."
 argument-hint: "<video name> [--kind trailer|demo|short|longform] [--platform steam|appstore|play|youtube|tiktok] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, WebFetch, Task, AskUserQuestion

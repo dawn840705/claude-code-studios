@@ -1,6 +1,6 @@
 ---
 name: humanize-redo
-description: 가장 최근 윤문 결과를 2차로 다시 다듬는다 — 특정 카테고리·문단·강도 조정도 가능. humanize-korean 의 윤문 콜을 기존 run_id 에 재실행해 잔존 finding 을 처리한다. 트리거 — "/humanize-redo". **명시적 슬래시 호출 전용** — 자연어 후속 요청은 `humanize-korean` 오케스트레이터가 받는다.
+description: "최근 윤문 결과를 2차로 다시 다듬는다(카테고리·문단·강도 지정). 명시적 /humanize-redo 호출 전용이며, 자연어 후속 요청은 humanize-korean 이 받는다."
 argument-hint: "[조정 지시 — 예: \"번역투만 다시\" \"이 문단만\" \"강도 낮춰\"]"
 user-invocable: true
 allowed-tools: Read, Glob, Write, Bash, Task

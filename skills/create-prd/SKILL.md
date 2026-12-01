@@ -1,6 +1,6 @@
 ---
 name: create-prd
-description: "Guided, section-by-section PRD authoring for a single product feature. Gathers context from the product concept and existing PRDs, walks through each required section collaboratively, and writes to product/prd/prd-<feature>.md. Product-track counterpart of /design-system."
+description: "Guided PRD for one product feature, written to product/prd/. Use on app/web/service projects after /product-concept. Not for game systems (/design-system)."
 argument-hint: "<feature-name> [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Task, AskUserQuestion, TodoWrite
