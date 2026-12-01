@@ -31,6 +31,8 @@ if "-o" in args:  # codex
 else:  # agy
     if mode == "nonjson":
         print("not json")
+    elif mode == "list":
+        print("[]")
     elif mode == "denied":
         print(json.dumps({"status": "SUCCESS", "response": "",
                           "denied_actions": [{"action": "command", "display_name": "Bash"}]}))
@@ -107,7 +109,7 @@ def test_agy_refuses_write(fakebin, tmp_path):
 
 @pytest.mark.parametrize("tool,mode", [
     ("codex", "fail"), ("codex", "empty"),
-    ("agy", "fail"), ("agy", "bad"), ("agy", "nonjson"), ("agy", "empty"),
+    ("agy", "fail"), ("agy", "bad"), ("agy", "nonjson"), ("agy", "list"), ("agy", "empty"),
 ])
 def test_cannot_run_cases_exit_3(fakebin, tmp_path, tool, mode):
     r = run(fakebin, tmp_path, tool, "p", "--model", "m", "--cwd", str(tmp_path),
@@ -137,9 +139,55 @@ def test_stale_result_is_not_reused(fakebin, tmp_path):
     assert r.returncode == 3
 
 
-def test_missing_cli_exits_3(tmp_path):
+@pytest.mark.parametrize("tool", ["codex", "agy"])
+def test_missing_cli_exits_3(tmp_path, tool):
     env = dict(os.environ, PATH=str(tmp_path))
-    r = subprocess.run([sys.executable, SCRIPT, "agy", "p", "--model", "m",
+    r = subprocess.run([sys.executable, SCRIPT, tool, "p", "--model", "m",
                         "--cwd", str(tmp_path), "--out", str(tmp_path / "o.md")],
                        env=env, capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 3
+    assert "PATH" in r.stderr
+
+
+def test_unlaunchable_cli_exits_3(tmp_path):
+    # PATH 에는 있지만 실행되지 않는 바이너리 → Popen 의 OSError
+    # (POSIX: exec format error, Windows: WinError 193)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    bad = bindir / ("codex.exe" if os.name == "nt" else "codex")
+    bad.write_bytes(b"\x00\x01not an executable")
+    bad.chmod(0o755)
+    env = dict(os.environ, PATH=str(bindir))
+    r = subprocess.run([sys.executable, SCRIPT, "codex", "p", "--model", "m",
+                        "--cwd", str(tmp_path), "--out", str(tmp_path / "o.md")],
+                       env=env, capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 3, r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_missing_cwd_exits_3_without_launch(fakebin, tmp_path):
+    r = run(fakebin, tmp_path, "codex", "p", "--model", "m",
+            "--cwd", str(tmp_path / "nope"), "--out", str(tmp_path / "o.md"))
+    assert r.returncode == 3
+    assert not (tmp_path / "argv.json").exists()
+
+
+@pytest.mark.parametrize("args", [
+    ["codex", "p", "--out", "o.md"],             # --model 누락
+    ["agy", "p", "--model", "m"],                # --out 누락
+    ["gemini", "p", "--model", "m", "--out", "o.md"],  # 모르는 도구
+])
+def test_usage_error_exits_3_not_2(fakebin, tmp_path, args):
+    # argparse 기본은 exit 2 — 게이트 계약에서 2 는 «중단 판정» 이라 오독된다
+    r = run(fakebin, tmp_path, *args)
+    assert r.returncode == 3, r.stderr
+    assert not (tmp_path / "argv.json").exists()
+
+
+def test_agy_never_gets_a_write_or_bypass_flag(fakebin, tmp_path):
+    r = run(fakebin, tmp_path, "agy", "p", "--model", "g", "--effort", "high",
+            "--cwd", str(tmp_path), "--out", str(tmp_path / "o.md"))
+    assert r.returncode == 0, r.stderr
+    args = seen(tmp_path)["args"]
+    assert args.count("--mode") == 1 and args[args.index("--mode") + 1] == "plan"
+    assert not any("skip-permissions" in x or "yolo" in x or "write" in x for x in args)

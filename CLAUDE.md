@@ -24,7 +24,7 @@ You are the **orchestrator**. You decide which agents to spawn based on (1) the 
 
 **Codex is a subagent of this studio, not a second runtime** (사장님 2026-11-15).
 Claude Code runs the studio; Codex is called from here through the Codex CLI —
-`codex exec … < /dev/null` for writes, the companion `task --background` for
+`scripts/cli_agent.py codex --write` for writes, the companion `task --background` for
 reads, **not** the `codex:codex-rescue` subagent (its end aborts the Codex turn).
 Use it for work in the paths it owns, bounded implementation, a second diagnosis,
 or the R3+ separate review, and for image generation. Pass the model explicitly
