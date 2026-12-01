@@ -50,7 +50,6 @@ Field-tested in StarDiver (its archived contract § v7.9-c, 2026-09-23):
 | Implementation inside the paths it owns (§ Split mode) | The project's write boundary says who touches product code |
 | A bounded implementation task with its files named | Parallel hands, partitioned by path like any subagent |
 | A second diagnosis when the first pass is stuck | A different model does not repeat this context's conclusions |
-| The R3+ separate review ([`verify-route.md`](verify-route.md) § 4), read-only | The reviewer must not be the author — a different model is the strongest "not the author" available |
 
 Not for: anything a few tool calls finish here, R4 actions, or a step whose
 result this turn needs before it can continue.
@@ -73,7 +72,7 @@ it needs no path ownership in `runtime.txt`.
 
 | Use Antigravity for | Why |
 |---|---|
-| Reviewing what Codex wrote | Author (OpenAI) and reviewer (Google) from different vendors — the strongest "not the author" for R3+ ([`verify-route.md`](verify-route.md) § 4) |
+| The R3+ separate review ([`verify-route.md`](verify-route.md) § 4), including what Codex wrote | The reviewer must not be the author — a model from another vendor (Google, against Claude's Anthropic and Codex's OpenAI) is the strongest "not the author" available. Since 2026-12-01 this is Antigravity's, not Codex's |
 | A second diagnosis when Claude and Codex agree but the bug stays | A third model family does not share both their blind spots |
 | Sweeping large code, logs or docs and reporting back | Reading only, so it can run beside a Codex write without a file conflict |
 | Judging a screenshot (UI layout, visual regressions) | Multimodal read; the verdict still goes through a human or a gate |

@@ -27,11 +27,12 @@ Claude Code runs the studio; Codex is called from here through the Codex CLI —
 `scripts/cli_agent.py codex --write` for writes, the companion `task --background` for
 reads, **not** the `codex:codex-rescue` subagent (its end aborts the Codex turn).
 Use it for work in the paths it owns, bounded implementation, a second diagnosis,
-or the R3+ separate review, and for image generation. Pass the model explicitly
+and image generation. Pass the model explicitly
 and verify what it returns like any agent's output.
 
 **Antigravity (`agy`) is a second CLI subagent, read-only** (사장님 2026-11-27):
-reviewing what Codex wrote, second diagnoses, large reads, screenshot judgments.
+the R3+ separate review (including what Codex wrote), second diagnoses, large
+reads, screenshot judgments.
 It never writes code. Call both through `scripts/cli_agent.py` (stdin closed,
 model required, timeout, exit 3 = no result). Rule: `rules/runtime-modes.md`.
 

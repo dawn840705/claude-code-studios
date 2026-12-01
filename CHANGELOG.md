@@ -14,6 +14,11 @@
   rules-reference 의 «역할 분담 미정» 문구를 2026-11-27 결정(Codex = 구현·이미지,
   Antigravity = 리뷰·읽기)으로 바꿨다.
 
+### Changed
+- **R3+ 별도 리뷰 담당을 Codex 에서 Antigravity 로 옮겼다** (사장님 2026-12-01).
+  11-27 결정(리뷰는 Antigravity)과 Codex 쪽 «R3+ 별도 리뷰» 문구가 어긋나 있었다.
+  `CLAUDE.md`·`rules/runtime-modes.md`·`docs/rules-reference.md` 를 맞췄다.
+
 ## v0.6.9 — 2026-11-27
 
 에이전트가 직접 게임을 플레이하며 확인하는 `/qa-play` 와, Codex·Antigravity 를 같은
