@@ -18,7 +18,10 @@ namespace AgentQa
 
         // JsonUtility ignores unknown keys, so a typo ("txt") would silently weaken an expect.
         static readonly HashSet<string> Keys = new HashSet<string>
-            { "tc", "scene", "steps", "id", "do", "target", "text", "match", "absent", "state", "timeout_s", "name" };
+            {
+                "tc", "scene", "steps", "id", "do", "target", "text", "match", "absent", "state", "timeout_s", "name",
+                "key", "hold_s", "component", "method", "args",
+            };
 
         static string MacroDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "tests", "agent-qa"));
 
@@ -44,8 +47,8 @@ namespace AgentQa
             var macro = JsonUtility.FromJson<Macro>(raw);
             Assert.IsNotNull(macro, file + ": not a macro");
             Assert.IsNotNull(macro.steps, file + ": no steps");
-            Assert.IsTrue(System.Array.Exists(macro.steps, s => s.@do == "expect" || s.@do == "wait_until"),
-                file + ": no expect/wait_until — a replay without an oracle proves nothing");
+            Assert.IsTrue(System.Array.Exists(macro.steps, s => s.@do == "expect" || s.@do == "wait_until" || s.@do == "call" && s.text != null),
+                file + ": no expect/wait_until/call with text — a replay without an oracle proves nothing");
 
             // Reload the scene every time: one play session runs all macros, and a
             // button clicked by the previous macro must not leak into this one.
