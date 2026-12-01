@@ -9,7 +9,7 @@ game state and returns pass/fail; the agent's own opinion is not a verdict.
 Subcommands:
     step    one step against the running game     0 pass · 1 pending · 2 fail · 3 could not run
     run     replay a saved macro, write a run dir 0 all pass · 2 a step failed · 3 could not run
-    check   validate a macro file (no Unity)      0 ok · 1 no expect/wait_until · 2 invalid
+    check   validate a macro file (no Unity)      0 ok · 1 no oracle · 2 invalid
     promote turn a logged session into a macro    0 written · 2 nothing replayable
 
 Examples:
@@ -26,6 +26,8 @@ restarts Play mode itself (stop + play) so each replay starts clean; the editor 
 have the macro's scene open.
 `exec` is approval-gated in hera; this script passes `--yes` because the only code
 it ever sends is the fixed `AgentQa.Bridge.Handle(<json>)` call — never free C#.
+`call` stays inside that promise: the bridge invokes only methods the game marked
+`[AgentQa.Callable]`. `press` focuses the Game view in the bridge before the key goes in.
 """
 
 from __future__ import annotations
@@ -43,11 +45,13 @@ from console_encoding import force_utf8  # noqa: E402
 from gate_report import build, emit  # noqa: E402
 
 SENTINEL = "__AGENT_QA_OK__"
-VERBS = {"snapshot", "click", "expect", "wait_until", "checkpoint"}
-LATER_VERBS = {"press", "call"}  # L2 — rejected with a clear message for now
-STEP_KEYS = {"id", "do", "target", "text", "match", "absent", "state", "timeout_s", "name"}
+VERBS = {"snapshot", "click", "press", "call", "expect", "wait_until", "checkpoint"}
+STEP_KEYS = {"id", "do", "target", "text", "match", "absent", "state", "timeout_s", "name",
+             "key", "hold_s", "type", "component", "method", "args"}
 NEEDS_TARGET = {"click", "expect", "wait_until"}
-MAX_STEPS, MAX_WAIT_S, MAX_TOTAL_S, DEFAULT_WAIT_S = 200, 30.0, 300.0, 10.0
+ONLY_FOR = {"key": "press", "hold_s": "press", "type": "call", "component": "call",
+            "method": "call", "args": "call", "timeout_s": "wait_until"}
+MAX_STEPS, MAX_WAIT_S, MAX_TOTAL_S, DEFAULT_WAIT_S, MAX_HOLD_S = 200, 30.0, 300.0, 10.0, 10.0
 POLL_S, EXEC_TIMEOUT_S = 0.25, 60
 EXIT_BY_STATUS = {"pass": 0, "pending": 1, "fail": 2, "error": 3}
 
@@ -133,9 +137,7 @@ def validate(macro) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: must be an object")
             continue
         verb = s.get("do")
-        if verb in LATER_VERBS:
-            errors.append(f"{where}: '{verb}' is not supported yet (planned for L2)")
-        elif verb not in VERBS:
+        if verb not in VERBS:
             errors.append(f"{where}: unknown verb {verb!r}; allowed {sorted(VERBS)}")
         bad = set(s) - STEP_KEYS
         if bad:
@@ -150,8 +152,26 @@ def validate(macro) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: match must be 'equals' or 'contains'")
         if s.get("state") not in (None, "interactable", "not_interactable"):
             errors.append(f"{where}: state must be 'interactable' or 'not_interactable'")
-        if "timeout_s" in s and verb != "wait_until":
-            errors.append(f"{where}: timeout_s is only for wait_until")
+        for key, only in ONLY_FOR.items():
+            if key in s and verb != only:
+                errors.append(f"{where}: {key} is only for {only}")
+        if verb == "press":
+            if not isinstance(s.get("key"), str) or not s.get("key"):
+                errors.append(f"{where}: press needs 'key' (Input System name, e.g. \"space\")")
+            h = s.get("hold_s", 0)
+            if not isinstance(h, (int, float)) or isinstance(h, bool) or not 0 <= h <= MAX_HOLD_S:
+                errors.append(f"{where}: hold_s must be in [0, {MAX_HOLD_S:g}]")
+        if verb == "call":
+            if not s.get("method"):
+                errors.append(f"{where}: call needs 'method'")
+            if bool(s.get("type")) == bool(s.get("target")):
+                errors.append(f"{where}: call needs either 'type' (static) or 'target' + 'component' (instance)")
+            if s.get("target") and not s.get("component"):
+                errors.append(f"{where}: call on a target needs 'component'")
+            args = s.get("args", [])
+            # Strings only: the Unity replay runner reads them with JsonUtility into string[].
+            if not isinstance(args, list) or not all(isinstance(x, str) for x in args):
+                errors.append(f"{where}: args must be a list of strings, e.g. [\"100\", \"true\"]")
         if verb == "checkpoint" and not s.get("name"):
             errors.append(f"{where}: checkpoint needs 'name'")
         if verb == "wait_until":
@@ -160,11 +180,12 @@ def validate(macro) -> tuple[list[str], list[str]]:
                 errors.append(f"{where}: timeout_s must be in (0, {MAX_WAIT_S:g}]")
             else:
                 total_wait += t
-        if verb in ("expect", "wait_until"):
+        # A call with `text` is checked by the bridge against the live return value.
+        if verb in ("expect", "wait_until") or (verb == "call" and "text" in s):
             has_oracle = True
     if total_wait > MAX_TOTAL_S:
         errors.append(f"waits add up to {total_wait:g}s > {MAX_TOTAL_S:g}s")
-    warnings = [] if has_oracle else ["no expect/wait_until — a replay of this proves nothing"]
+    warnings = [] if has_oracle else ["no expect/wait_until/call+text — a replay of this proves nothing"]
     return errors, warnings
 
 

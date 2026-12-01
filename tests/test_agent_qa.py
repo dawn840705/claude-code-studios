@@ -95,7 +95,14 @@ def test_check_without_oracle_warns(tmp_path, env):
 
 
 @pytest.mark.parametrize("bad_step", [
-    {"id": 1, "do": "press", "target": "A"},                    # L2 verb
+    {"id": 1, "do": "press"},                                   # press without key
+    {"id": 1, "do": "press", "key": "space", "hold_s": 11},
+    {"id": 1, "do": "click", "target": "A", "key": "space"},    # key only for press
+    {"id": 1, "do": "call", "type": "Game.Cheats"},             # call without method
+    {"id": 1, "do": "call", "method": "Add"},                   # neither type nor target
+    {"id": 1, "do": "call", "type": "T", "target": "A", "component": "C", "method": "Add"},
+    {"id": 1, "do": "call", "target": "A", "method": "Add"},    # target without component
+    {"id": 1, "do": "call", "type": "T", "method": "Add", "args": [100]},  # non-string arg
     {"id": 1, "do": "loop"},                                    # unknown verb
     {"id": 1, "do": "click"},                                   # missing target
     {"id": 1, "do": "wait_until", "target": "A", "timeout_s": 31},
@@ -265,3 +272,54 @@ def test_run_uses_a_fresh_run_id_each_time(tmp_path, env):
         assert run(["run", "--project", "P", "--out", str(out), write(tmp_path, MACRO)], env).returncode == 0
         ids.append(json.loads((out / "result.json").read_text(encoding="utf-8"))["run"])
     assert ids[0] != ids[1]
+
+
+# ---------------------------------------------------------------- L2: press · call
+
+L2_MACRO = {
+    "tc": "TC-jump-01",
+    "scene": "Shop",
+    "steps": [
+        {"id": 1, "do": "press", "key": "space"},
+        {"id": 2, "do": "press", "key": "<Keyboard>/leftArrow", "hold_s": 0.5},
+        {"id": 3, "do": "call", "type": "Game.Cheats", "method": "SetGold", "args": ["100"]},
+        {"id": 4, "do": "call", "target": "Player", "component": "PlayerState", "method": "Hp", "text": "3"},
+    ],
+}
+
+
+def test_check_accepts_press_and_call_with_text_as_oracle(tmp_path, env):
+    # The only oracle here is `call` + `text`, checked by the bridge against the return value.
+    assert run(["check", write(tmp_path, L2_MACRO)], env).returncode == 0
+
+
+def test_check_call_without_text_is_no_oracle():
+    steps = [{"id": 1, "do": "press", "key": "space"},
+             {"id": 2, "do": "call", "type": "Game.Cheats", "method": "SetGold", "args": ["100"]}]
+    errors, warnings = agent_qa.validate({"tc": "T", "scene": "Shop", "steps": steps})
+    assert not errors and warnings
+
+
+def test_run_sends_press_and_call_to_the_bridge(tmp_path, env):
+    out = tmp_path / "l2"
+    r = run(["run", "--project", "P", "--out", str(out), write(tmp_path, L2_MACRO)], env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    sent = [json.loads(x)["step"] for x in (out / "steps.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [s["do"] for s in sent] == ["press", "press", "call", "call"]
+    assert sent[2]["args"] == ["100"]
+
+
+def test_promote_keeps_press_and_call_fields(tmp_path, env):
+    run_dir = tmp_path / "s3"
+    run_dir.mkdir()
+    lines = [
+        {"step": {"run": "r", "id": 1, "do": "press", "key": "space", "hold_s": 0.2}, "result": {"status": "pass"}},
+        {"step": {"run": "r", "id": 2, "do": "call", "type": "G", "method": "Gold", "text": "0"},
+         "result": {"status": "pass", "value": "0"}},
+    ]
+    (run_dir / "steps.jsonl").write_text("\n".join(json.dumps(x) for x in lines), encoding="utf-8")
+    dest = tmp_path / "TC.json"
+    assert run(["promote", str(run_dir), "--tc", "TC", "--scene", "Shop", "--to", str(dest)], env).returncode == 0
+    steps = json.loads(dest.read_text(encoding="utf-8"))["steps"]
+    assert steps[0] == {"id": 1, "do": "press", "key": "space", "hold_s": 0.2}
+    assert steps[1]["method"] == "Gold" and steps[1]["text"] == "0"
