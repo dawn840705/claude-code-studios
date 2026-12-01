@@ -13,8 +13,9 @@
   `exec` 를 막은 의미가 없어서다. 속성은 define 없이도 컴파일되는 `AgentQa.Attributes`
   어셈블리에 두고 `[Conditional("AGENT_QA")]` 로 릴리스 빌드에서 사용처가 지워지게 했다.
   `text` 를 주면 반환값이 오라클이 된다(화면에 없는 HP·골드 같은 상태). 게임 예외는
-  `fail`, 표시 안 된 메서드는 `error`. **Unity 실기 검증은 아직이다** — Mono 로 컴파일하고
-  `call` 경로만 스텁 위에서 돌렸다. 확인 못 한 항목은 `templates/unity/agent-qa/README.md`.
+  `fail`, 표시 안 된 메서드는 `error`. 스파이크 프로젝트(Unity 6000.6.8f1, Built-in RP)에서 실측했다.
+  call·press·Scene 뷰 포커스에서의 재포커스·PlayerInput·TextMeshPro·리플레이(드라이버, Test Runner
+  4/4) 모두 통과. URP·게임패드·배치모드 press 는 아직이다.
 
 ## v0.6.9 — 2026-11-27
 

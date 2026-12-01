@@ -67,10 +67,21 @@ targets.
   focuses it again and answers `error` if it still is not focused — never a silent drop.
 - Gamepad and mouse input are not covered.
 
-## L2 — not verified in Unity yet (2026-12-01)
+## L2 verified (2026-12-01, same spike project: Unity 6000.6.8f1, new Input System, Built-in RP)
 
-`press` and `call` were compiled and the `call` paths exercised outside Unity (Mono,
-against stubs of the Unity API). Not yet run in an Editor: `press` with `PlayerInput`
-and control schemes, Game view focus from inside the bridge (synchronous or a frame
-late?), `press` in a batchmode replay (device enabled without focus?), URP, and
-TextMeshPro.
+- `call`: static and component methods, `text` pass → 0 / mismatch → 2, unmarked method → 3.
+- `press`: Game view focused → key arrives. Scene view focused → the bridge refocuses the
+  Game view within the same call and the key arrives (synchronous, not a frame late).
+  Unknown key name → 3. No key was ever silently dropped.
+- `PlayerInput` (Keyboard&Mouse scheme, Send Messages): `press space` fires its Jump action
+  on the real keyboard.
+- TextMeshProUGUI: `snapshot` and `expect` read its text (reported as type `Text`).
+- Replay: driver `run` → 0 with call + press + wait_until + TMP expect; Editor Test Runner
+  PlayMode `AgentQa.ReplayTests` 4/4, `press` included.
+
+Not yet: URP, gamepad/mouse, the `error` path when the Game view cannot be focused at all
+(e.g. closed), `press` in a batchmode replay.
+
+**Replays reload the scene.** Objects made at runtime outside the scene (e.g. by
+`[RuntimeInitializeOnLoadMethod(AfterSceneLoad)]`) are gone after the reload unless the game
+recreates them on `sceneLoaded` — a macro that targets one then fails with `not_found`.
