@@ -1,11 +1,24 @@
 {
   "name": "AgentQa.Runtime",
   "rootNamespace": "AgentQa",
-  "references": ["UnityEngine.UI"],
+  "references": [
+    "UnityEngine.UI",
+    "AgentQa.Attributes",
+    "Unity.InputSystem"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
   "autoReferenced": true,
-  "defineConstraints": ["AGENT_QA"],
-  "noEngineReferences": false
+  "defineConstraints": [
+    "AGENT_QA"
+  ],
+  "noEngineReferences": false,
+  "versionDefines": [
+    {
+      "name": "com.unity.inputsystem",
+      "expression": "1.0.0",
+      "define": "AGENT_QA_INPUT_SYSTEM"
+    }
+  ]
 }

@@ -1,0 +1,11 @@
+{
+  "name": "AgentQa.Attributes",
+  "rootNamespace": "AgentQa",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "noEngineReferences": true
+}

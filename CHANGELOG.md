@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **`/qa-play` L2 — 키 입력(`press`)과 게임 함수 호출(`call`).** `press` 는 게임이 이미
+  쓰는 키보드(`Keyboard.current`)에 키 상태를 넣고, `hold_s` 와 최소 한 프레임이 지난 뒤
+  뗀다. 그래서 `PlayerInput` 이 이미 짝지어 둔 장치로 그대로 들어간다. 키를 넣기 전에
+  드라이버가 hera 로 Game 뷰에 포커스를 주고, 브리지가 한 번 더 확인해 포커스가 없으면
+  `error` 로 답한다(L1 스파이크에서 Scene 뷰 포커스일 때 키가 조용히 사라졌다). 새 Input
+  System 이 없으면 컴파일 자체가 빠지고 `press` 는 `error` 다. `call` 은
+  `[AgentQa.Callable]` 이 붙은 메서드만 부른다. 아무 public 메서드나 부를 수 있으면 자유 C#
+  `exec` 를 막은 의미가 없어서다. 속성은 define 없이도 컴파일되는 `AgentQa.Attributes`
+  어셈블리에 두고 `[Conditional("AGENT_QA")]` 로 릴리스 빌드에서 사용처가 지워지게 했다.
+  `text` 를 주면 반환값이 오라클이 된다(화면에 없는 HP·골드 같은 상태). 게임 예외는
+  `fail`, 표시 안 된 메서드는 `error`. 스파이크 프로젝트(Unity 6000.6.8f1, Built-in RP)에서 실측했다.
+  call·press·Scene 뷰 포커스에서의 재포커스·PlayerInput·TextMeshPro·리플레이(드라이버, Test Runner
+  4/4) 모두 통과. URP·게임패드·배치모드 press 는 아직이다.
+
 ## v0.6.9 — 2026-11-27
 
 에이전트가 직접 게임을 플레이하며 확인하는 `/qa-play` 와, Codex·Antigravity 를 같은

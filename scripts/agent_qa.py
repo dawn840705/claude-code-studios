@@ -26,6 +26,7 @@ restarts Play mode itself (stop + play) so each replay starts clean; the editor 
 have the macro's scene open.
 `exec` is approval-gated in hera; this script passes `--yes` because the only code
 it ever sends is the fixed `AgentQa.Bridge.Handle(<json>)` call — never free C#.
+Before each `press` it also asks hera to focus the Game view (keys are dropped otherwise).
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -43,11 +45,18 @@ from console_encoding import force_utf8  # noqa: E402
 from gate_report import build, emit  # noqa: E402
 
 SENTINEL = "__AGENT_QA_OK__"
-VERBS = {"snapshot", "click", "expect", "wait_until", "checkpoint"}
-LATER_VERBS = {"press", "call"}  # L2 — rejected with a clear message for now
-STEP_KEYS = {"id", "do", "target", "text", "match", "absent", "state", "timeout_s", "name"}
+VERBS = {"snapshot", "click", "press", "call", "expect", "wait_until", "checkpoint"}
+STEP_KEYS = {"id", "do", "target", "text", "match", "absent", "state", "timeout_s", "name",
+             "key", "hold_s", "component", "method", "args"}
 NEEDS_TARGET = {"click", "expect", "wait_until"}
+# Each key belongs to the verbs listed; anywhere else it is a mistake the bridge would ignore.
+ONLY_FOR = {"key": {"press"}, "hold_s": {"press"}, "component": {"call"}, "method": {"call"},
+            "args": {"call"}, "timeout_s": {"wait_until"}, "text": {"expect", "wait_until", "call"},
+            "match": {"expect", "wait_until", "call"}, "state": {"expect", "wait_until"},
+            "absent": {"expect", "wait_until"}}
+KEY_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9]*(\+[A-Za-z][A-Za-z0-9]*)*$")
 MAX_STEPS, MAX_WAIT_S, MAX_TOTAL_S, DEFAULT_WAIT_S = 200, 30.0, 300.0, 10.0
+MAX_HOLD_S = 5.0
 POLL_S, EXEC_TIMEOUT_S = 0.25, 60
 EXIT_BY_STATUS = {"pass": 0, "pending": 1, "fail": 2, "error": 3}
 
@@ -86,7 +95,20 @@ def restart_play(project: str) -> None:
             raise CannotRun(f"hera editor {verb} failed: {(proc.stdout + proc.stderr).strip()[:300]}")
 
 
+def focus_game_view(project: str) -> None:
+    """Keys reach the game only while the Game view has focus (spike 2026-11-27).
+    Best effort: the bridge checks focus itself and answers error if it is still wrong."""
+    cmd = hera_command() + ["--project", project, "manage_editor", "focus", "--type", "GameView"]
+    try:
+        subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                       timeout=EXEC_TIMEOUT_S, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 def call_bridge(project: str, step: dict) -> dict:
+    if step.get("do") == "press":
+        focus_game_view(project)
     cmd = hera_command() + ["--project", project, "exec", "--yes"]
     try:
         proc = subprocess.run(cmd, input=csharp_call(step), capture_output=True,
@@ -133,9 +155,7 @@ def validate(macro) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: must be an object")
             continue
         verb = s.get("do")
-        if verb in LATER_VERBS:
-            errors.append(f"{where}: '{verb}' is not supported yet (planned for L2)")
-        elif verb not in VERBS:
+        if verb not in VERBS:
             errors.append(f"{where}: unknown verb {verb!r}; allowed {sorted(VERBS)}")
         bad = set(s) - STEP_KEYS
         if bad:
@@ -150,8 +170,25 @@ def validate(macro) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: match must be 'equals' or 'contains'")
         if s.get("state") not in (None, "interactable", "not_interactable"):
             errors.append(f"{where}: state must be 'interactable' or 'not_interactable'")
-        if "timeout_s" in s and verb != "wait_until":
-            errors.append(f"{where}: timeout_s is only for wait_until")
+        for k in sorted(set(s) & set(ONLY_FOR)):
+            if verb not in ONLY_FOR[k]:
+                errors.append(f"{where}: {k} is only for {'/'.join(sorted(ONLY_FOR[k]))}")
+        if verb == "press":
+            if not isinstance(s.get("key"), str) or not KEY_NAME.match(s["key"]):
+                errors.append(f"{where}: press needs 'key' — Input System key names, '+' for a chord "
+                              "(space, enter, leftArrow, a, digit1, leftCtrl+s)")
+            hold = s.get("hold_s", 0.1)
+            if isinstance(hold, bool) or not isinstance(hold, (int, float)) or not 0 < hold <= MAX_HOLD_S:
+                errors.append(f"{where}: hold_s must be in (0, {MAX_HOLD_S:g}]")
+            if "target" in s:
+                errors.append(f"{where}: press goes to the focused game, not a target — drop 'target'")
+        if verb == "call":
+            for k in ("component", "method"):
+                if not isinstance(s.get(k), str) or not s.get(k):
+                    errors.append(f"{where}: call needs '{k}'")
+            # The bridge reads args as strings (JsonUtility string[]); a bare 10 would not arrive.
+            if "args" in s and (not isinstance(s["args"], list) or not all(isinstance(x, str) for x in s["args"])):
+                errors.append(f"{where}: args must be a list of strings, e.g. [\"100\"]")
         if verb == "checkpoint" and not s.get("name"):
             errors.append(f"{where}: checkpoint needs 'name'")
         if verb == "wait_until":
@@ -160,11 +197,11 @@ def validate(macro) -> tuple[list[str], list[str]]:
                 errors.append(f"{where}: timeout_s must be in (0, {MAX_WAIT_S:g}]")
             else:
                 total_wait += t
-        if verb in ("expect", "wait_until"):
+        if verb in ("expect", "wait_until") or (verb == "call" and "text" in s):
             has_oracle = True
     if total_wait > MAX_TOTAL_S:
         errors.append(f"waits add up to {total_wait:g}s > {MAX_TOTAL_S:g}s")
-    warnings = [] if has_oracle else ["no expect/wait_until — a replay of this proves nothing"]
+    warnings = [] if has_oracle else ["no expect/wait_until/call with text — a replay of this proves nothing"]
     return errors, warnings
 
 
