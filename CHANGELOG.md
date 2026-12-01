@@ -17,6 +17,16 @@
   call·press·Scene 뷰 포커스에서의 재포커스·PlayerInput·TextMeshPro·리플레이(드라이버, Test Runner
   4/4) 모두 통과. URP·게임패드·배치모드 press 는 아직이다.
 
+### Changed
+- **구독 구성에 맞춰 세 CLI 의 일을 다시 나눴다.** 사장님 결정(2026-12-01): 구독이 Claude
+  Max $100 · ChatGPT Pro $100 · Google AI Plus 로 바뀌었고, 셋의 한도 모양이 다르다.
+  Codex 는 10월부터 5시간 창 없이 주간 한도만 있고, Claude 는 5시간 창과 주간 한도가
+  둘 다 있다. AI Plus 의 Antigravity 는 주간 쿼터 하나뿐이고 5시간 갱신도 유료 초과
+  사용도 없다. 그래서 대량 읽기·스크린샷 판정·Claude 작업의 R3 리뷰를 Codex 로 옮기고,
+  agy 는 Codex 코드의 R3 리뷰와 세 번째 진단만 맡는다. agy 쿼터가 바닥나 exit 3 이 나면
+  Claude 쪽 별도 서브에이전트가 리뷰하고 보고에 대체 사실을 적는다
+  (`rules/runtime-modes.md` § Subscription budget, `rules/verify-route.md` § 4).
+
 ## v0.6.9 — 2026-11-27
 
 에이전트가 직접 게임을 플레이하며 확인하는 `/qa-play` 와, Codex·Antigravity 를 같은
