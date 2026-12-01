@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **`/qa-play` L2 — `press`(키 입력)와 `call`(게임 함수).** `press` 는 Input System 으로
+  키를 넣는다(최소 2프레임 유지, `hold_s` ≤ 10). 넣기 전에 브리지가 Game 뷰에 포커스를
+  주고, 포커스를 못 잡으면 exit 3 — 스파이크(2026-11-27)에서 Scene 뷰 포커스면 키가
+  버려졌기 때문이다. 실제 키보드가 있으면 그걸 쓴다(`PlayerInput` 이 보통 거기 묶여
+  있다). 없을 때(배치모드 CI)만 가상 `AgentQA` 키보드를 붙인다. `PlayerInput` 이 그
+  키보드와 묶여 있지 않으면 응답에 적는다. `call` 은 게임이 `[AgentQa.Callable]` 로
+  표시한 메서드만 부른다 — 표시 안 된 메서드는 exit 3, 게임이 던진 예외는 fail.
+  `text` 를 주면 반환값을 `expect` 처럼 판정하고, 그 스텝은 오라클로 친다.
+  속성은 항상 컴파일되는 `AgentQa.Attributes` 어셈블리에 있고
+  `[Conditional("AGENT_QA")]` 라 릴리스 빌드에는 흔적이 남지 않는다.
+
+### Changed
+- **URP·TextMeshPro 대응.** 카메라가 비어 있는 Screen Space - Camera / World Space
+  캔버스는 `Camera.main` 으로 화면 좌표를 잡는다. TMP 타입은 로드된 어셈블리 전체에서
+  찾는다(Unity 6 에서 TMP 가 ugui 패키지로 옮겨 감). 꺼진 텍스트 컴포넌트(입력 칸의
+  placeholder)는 읽지 않고, `InputField`·`TMP_InputField` 는 입력값을 돌려준다.
+- 브리지 패키지 `com.ccs.agent-qa` 0.1.0 → 0.2.0. Input System 이 없는 프로젝트도
+  컴파일된다(`versionDefines`). 그때 `press` 는 error 로 답한다.
+- **Unity 에서 아직 돌려보지 않았다.** 다음 확인 목록은 `templates/unity/agent-qa/README.md`.
+
 ## v0.6.9 — 2026-11-27
 
 에이전트가 직접 게임을 플레이하며 확인하는 `/qa-play` 와, Codex·Antigravity 를 같은

@@ -1,6 +1,6 @@
 ---
 name: qa-play
-description: "Let the agent play a Unity game in Editor Play mode and check one test case through the in-game bridge (templates/unity/agent-qa + scripts/agent_qa.py): read the UI, click, verify expected state, keep evidence, and turn a passing run into a replay that CI runs without an LLM. Use when an acceptance criterion can only be confirmed by playing (Integration/UI stories), or when the user says 'play-test this TC', '에이전트 QA', '플레이해서 확인해'. Not for logic a unit test can cover, human playtest notes (/playtest-report) or the build gate (/smoke-check)."
+description: "Let the agent play a Unity game in Editor Play mode and check one test case through the in-game bridge (templates/unity/agent-qa + scripts/agent_qa.py): read the UI, click, press keys, call marked game functions, verify expected state, keep evidence, and turn a passing run into a replay that CI runs without an LLM. Use when an acceptance criterion can only be confirmed by playing (Integration/UI stories), or when the user says 'play-test this TC', '에이전트 QA', '플레이해서 확인해'. Not for logic a unit test can cover, human playtest notes (/playtest-report) or the build gate (/smoke-check)."
 argument-hint: "<TC id | story path> [--project <unity project path>] [--replay]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
@@ -17,7 +17,7 @@ Three pieces, one contract:
 
 | Piece | Where | Job |
 |---|---|---|
-| Bridge | `templates/unity/agent-qa/` → project `Packages/com.ccs.agent-qa/` | `AgentQa.Bridge.Handle(json)`: snapshot · click · expect · wait_until · checkpoint |
+| Bridge | `templates/unity/agent-qa/` → project `Packages/com.ccs.agent-qa/` | `AgentQa.Bridge.Handle(json)`: snapshot · click · press · call · expect · wait_until · checkpoint |
 | Driver | `scripts/agent_qa.py` | sends steps through `hera-agent-unity exec`; `step` · `run` · `check` · `promote` |
 | Replay runner | `Packages/com.ccs.agent-qa/Tests/ReplayTests.cs` | PlayMode test that replays `tests/agent-qa/*.json`, no LLM |
 
@@ -30,7 +30,8 @@ Three pieces, one contract:
 | `3` | could not run — no hera, no bridge answer, not playing, wrong scene, invalid macro | **BLOCKED** — no verdict exists; never read this as a pass |
 
 `step` adds `1` = pending (a `wait_until` not yet true). `check` returns `1` when a
-macro has no `expect`/`wait_until` — a replay without an oracle proves nothing.
+macro has no oracle (`expect`, `wait_until`, or `call` with `text`) — a replay without
+one proves nothing.
 
 ## Phase 1 — Preflight
 
@@ -76,7 +77,9 @@ status: approved        # draft | approved | retired
 - Run only `approved` cases. You may draft a case from a story acceptance criterion, but
   save it as `draft` and ask the user to approve it — the agent does not approve its own test.
 - The **Oracle** line must name things the bridge can check: a path plus a `text`
-  (`equals`/`contains`), a `state` (`interactable`/`not_interactable`), or `absent`.
+  (`equals`/`contains`), a `state` (`interactable`/`not_interactable`), or `absent` —
+  or, for state the UI does not show, a `[AgentQa.Callable]` game method whose return
+  value is compared with `text` (`call … "text":"0"`).
   `absent` also requires the parent path to exist, so a typo cannot pass it vacuously.
   If the expectation is a feeling ("the jump feels responsive"), it is not this skill's
   test: route it to `/playtest-report` and say so.
@@ -100,8 +103,22 @@ status: approved        # draft | approved | retired
 4. Budget: at most **40 steps and 10 minutes** per case. Over budget → stop, report
    **BLOCKED** ("could not reach the precondition"), and say where it got stuck.
 
-`click` reaches UI only (RectTransform under a Canvas). Keyboard/gamepad input (`press`)
-and game functions (`call`) are not in this version — say so instead of improvising C#.
+`click` reaches UI only (RectTransform under a Canvas). Two more ways in:
+
+- **`press`** — a key through the Input System: `{"do":"press","key":"space"}`, with
+  `hold_s` (≤ 10) for a held key. Key names are Input System control names (`space`,
+  `enter`, `a`, `leftArrow`, `<Keyboard>/escape`). The bridge focuses the Game view first —
+  with the Scene view focused, keys are dropped — and answers exit 3 if it cannot. `pass`
+  means the key went in, not that the game reacted: follow it with `expect`/`wait_until`.
+  A `note: PlayerInput … not paired` in the answer explains a press the game ignored.
+  Projects on the old Input Manager only get exit 3 — say so.
+- **`call`** — a game method the game marked `[AgentQa.Callable]`:
+  static `{"do":"call","type":"Game.Cheats","method":"SetGold","args":["100"]}` or
+  instance `{"do":"call","target":"Player","component":"PlayerState","method":"Hp","text":"3"}`.
+  Args are strings converted to the parameter types. Use it to reach a precondition
+  (gold 100) or to read state the UI does not show. An unmarked method is exit 3 by design:
+  **ask the user to mark it** — do not route around it with free C#. A method that throws is
+  a `fail` (a finding about the game).
 
 ## Phase 4 — Verdict and evidence
 

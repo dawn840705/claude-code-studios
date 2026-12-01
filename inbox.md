@@ -232,3 +232,4 @@ skillListingBudgetFraction in user settings: False
   - 확인하지 않은 것: PlayerInput 컴포넌트·컨트롤 스킴이 가상 장치를 받아들이는지, URP 프로젝트, 마우스·UI 레이캐스트 클릭, 구 Input Manager 프로젝트.
 - **제안**: L1(브리지·snapshot·UI 클릭·expect·`/qa-play`·리플레이 러너)을 진행할 수 있다. 입력 주입 앞에 Game 뷰 포커스 단계를 필수로 넣는다. 다음 스파이크는 PlayerInput·URP(StarDiver 복사본)다.
 - **상태**: 반영됨 (e6fd66f) — L1: 브리지·`/qa-play`·`scripts/agent_qa.py`·PlayMode 리플레이. 별도 리뷰 결함 8건 반영 후 스파이크 프로젝트에서 재실측. 남은 것: L2(`press` 키 입력 — 입력 전 Game 뷰 포커스 필수, `call` 게임 함수), PlayerInput·URP·TextMeshPro 미검증, hera `exec` 승인은 드라이버가 고정 호출에 한해 `--yes` 로 넘긴다
+  - L2 코드 반영 (9cb7748, 2026-12-01) — `press`(브리지가 Game 뷰 포커스 강제·실제 키보드 우선·PlayerInput 페어링 안내)·`call`(`[AgentQa.Callable]` 만, `text` 면 오라클)·URP 카메라 폴백·TMP 타입 탐색/placeholder 무시. **Unity 실측 전**: 브리지 안에서 잡은 포커스가 키 입력에 먹히는지, PlayerInput 컨트롤 스킴, 배치모드 가상 키보드, URP 프로젝트, TMP 텍스트·입력 칸, Input System 없는 프로젝트 컴파일을 StarDiver 복사본 스파이크로 확인해야 한다.
