@@ -231,4 +231,4 @@ skillListingBudgetFraction in user settings: False
   - 함정 3: `EditorApplication.Exit` 호출은 `OPERATION_OUTCOME_UNKNOWN`을 돌려준다(응답 전에 에디터가 종료됨). 프로세스가 사라진 것으로 종료를 확인했다.
   - 확인하지 않은 것: PlayerInput 컴포넌트·컨트롤 스킴이 가상 장치를 받아들이는지, URP 프로젝트, 마우스·UI 레이캐스트 클릭, 구 Input Manager 프로젝트.
 - **제안**: L1(브리지·snapshot·UI 클릭·expect·`/qa-play`·리플레이 러너)을 진행할 수 있다. 입력 주입 앞에 Game 뷰 포커스 단계를 필수로 넣는다. 다음 스파이크는 PlayerInput·URP(StarDiver 복사본)다.
-- **상태**: 반영됨 (e6fd66f) — L1: 브리지·`/qa-play`·`scripts/agent_qa.py`·PlayMode 리플레이. 별도 리뷰 결함 8건 반영 후 스파이크 프로젝트에서 재실측. 남은 것: L2(`press` 키 입력 — 입력 전 Game 뷰 포커스 필수, `call` 게임 함수), PlayerInput·URP·TextMeshPro 미검증, hera `exec` 승인은 드라이버가 고정 호출에 한해 `--yes` 로 넘긴다
+- **상태**: 반영됨 (e6fd66f) — L1: 브리지·`/qa-play`·`scripts/agent_qa.py`·PlayMode 리플레이. 별도 리뷰 결함 8건 반영 후 스파이크 프로젝트에서 재실측. 남은 것: L2(`press` 키 입력 — 입력 전 Game 뷰 포커스 필수, `call` 게임 함수), PlayerInput·URP·TextMeshPro 미검증, hera `exec` 승인은 드라이버가 고정 호출에 한해 `--yes` 로 넘긴다 · L2 반영 (1ff2552, PR #8) — `press`·`call` 구현. 2026-12-01 스파이크 실측: call·press(Scene 뷰 포커스 상태에서도 브리지가 같은 호출 안에서 재포커스)·PlayerInput Jump·TMP·리플레이 Test Runner 4/4 통과. 남은 것: URP, 게임패드·마우스, 배치모드 press, `FindType` 의 `AppDomain.GetAssemblies()` 경고(UAC0005)

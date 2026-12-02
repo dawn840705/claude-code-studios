@@ -4,7 +4,11 @@ Claude Code 플러그인 형태로 패키징된 *완전한* 소프트웨어 스�
 
 **전문 에이전트 45종** · **워크플로우 skill 91종** · **production hooks** · **거버넌스/워크플로우 자산 (v0.2.0+)** · **도메인 팩 + 프로젝트 타입 자동 감지 (v0.4.0+)** — 프리프로덕션 → 프로덕션 → QA → 릴리스 → 라이브 옵스 전 단계 커버.
 
-> **v0.6.9 신규:** 에이전트가 직접 게임을 플레이하며 확인하고, Codex·Antigravity CLI를 같은 방식으로 부릅니다.
+> **v0.6.10 신규:** 구독 구성(Claude Max · ChatGPT Pro · Google AI Plus)에 맞춰 일을 다시 나눴고, `/qa-play`가 키 입력과 게임 함수 호출을 합니다.
+> - **역할 재배분** — 한도가 가장 넉넉한 Codex가 구현·이미지·대량 읽기·Claude 작업 리뷰를 맡고, 주간 쿼터뿐인 Antigravity는 Codex 코드의 R3 리뷰와 3차 진단만 합니다. 쿼터가 바닥나면 Claude 쪽 별도 서브에이전트가 대신 리뷰합니다 (`rules/runtime-modes.md` § Subscription budget).
+> - **`/qa-play` L2** — `press`로 게임이 쓰는 키보드에 키를 넣고, `call`로 `[AgentQa.Callable]`이 붙은 메서드만 부릅니다.
+
+> **v0.6.9:** 에이전트가 직접 게임을 플레이하며 확인하고, Codex·Antigravity CLI를 같은 방식으로 부릅니다.
 > - **`/qa-play`** — 에이전트가 Unity 게임을 한 스텝씩 조작하고, 통과 여부는 게임 안의 브리지가 실제 상태로 판정합니다. 통과한 실행은 매크로로 저장해 LLM 없이 PlayMode 테스트로 다시 돌립니다. 브리지는 `AGENT_QA` define이 있을 때만 컴파일돼 릴리스 빌드에 들어가지 않습니다 (`templates/unity/agent-qa/`).
 > - **`scripts/cli_agent.py`** — Codex는 구현과 이미지 생성, Antigravity(`agy`)는 리뷰와 읽기만 맡습니다. stdin을 닫고, 모델을 꼭 받고, 시간이 넘으면 프로세스를 통째로 끊고, 결과가 비면 exit 3으로 끝냅니다.
 

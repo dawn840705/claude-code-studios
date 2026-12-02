@@ -26,14 +26,16 @@ You are the **orchestrator**. You decide which agents to spawn based on (1) the 
 Claude Code runs the studio; Codex is called from here through the Codex CLI —
 `scripts/cli_agent.py codex --write` for writes, the companion `task --background` for
 reads, **not** the `codex:codex-rescue` subagent (its end aborts the Codex turn).
-Use it for work in the paths it owns, bounded implementation, a second diagnosis,
-and image generation. Pass the model explicitly
-and verify what it returns like any agent's output.
+Use it for work in the paths it owns, bounded implementation, image generation,
+a second diagnosis, large reads, and the R3+ separate review of what **Claude**
+wrote. It carries the most load because its plan has no 5-hour window (사장님
+2026-12-01). Pass the model explicitly and verify what it returns like any
+agent's output.
 
-**Antigravity (`agy`) is a second CLI subagent, read-only** (사장님 2026-11-27):
-the R3+ separate review (including what Codex wrote), second diagnoses, large
-reads, screenshot judgments.
-It never writes code. Call both through `scripts/cli_agent.py` (stdin closed,
+**Antigravity (`agy`) is a second CLI subagent, read-only** (사장님 2026-11-27,
+narrowed 2026-12-01): only the R3+ review of what Codex wrote and a third
+diagnosis, because Google AI Plus gives it one weekly quota and nothing more. When
+it exits 3, a separate Claude subagent reviews instead. It never writes code. Call both through `scripts/cli_agent.py` (stdin closed,
 model required, timeout, exit 3 = no result). Rule: `rules/runtime-modes.md`.
 
 **At session start, the `detect-runtime-mode.sh` hook prints

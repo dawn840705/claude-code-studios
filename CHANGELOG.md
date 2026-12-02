@@ -11,13 +11,37 @@
   테스트로 묶었다.
 - **문서가 Codex 쓰기 호출을 아직 raw `codex exec` 로 안내하던 곳.** `CLAUDE.md` 와
   `docs/rules-reference.md` 가 `scripts/cli_agent.py codex --write` 를 가리키게 했고,
-  rules-reference 의 «역할 분담 미정» 문구를 2026-11-27 결정(Codex = 구현·이미지,
-  Antigravity = 리뷰·읽기)으로 바꿨다.
+  rules-reference 의 «역할 분담 미정» 문구를 v0.6.10 의 구독 기준 배분에 맞췄다.
+
+## v0.6.10 — 2026-12-02
+
+`/qa-play` 가 키를 누르고 게임 함수를 부를 수 있게 됐고, 바뀐 구독 구성에 맞춰
+Codex·Antigravity 의 일을 다시 나눈 릴리스다.
+
+### Added
+- **`/qa-play` L2 — 키 입력(`press`)과 게임 함수 호출(`call`).** `press` 는 게임이 이미
+  쓰는 키보드(`Keyboard.current`)에 키 상태를 넣고, `hold_s` 와 최소 한 프레임이 지난 뒤
+  뗀다. 그래서 `PlayerInput` 이 이미 짝지어 둔 장치로 그대로 들어간다. 키를 넣기 전에
+  드라이버가 hera 로 Game 뷰에 포커스를 주고, 브리지가 한 번 더 확인해 포커스가 없으면
+  `error` 로 답한다(L1 스파이크에서 Scene 뷰 포커스일 때 키가 조용히 사라졌다). 새 Input
+  System 이 없으면 컴파일 자체가 빠지고 `press` 는 `error` 다. `call` 은
+  `[AgentQa.Callable]` 이 붙은 메서드만 부른다. 아무 public 메서드나 부를 수 있으면 자유 C#
+  `exec` 를 막은 의미가 없어서다. 속성은 define 없이도 컴파일되는 `AgentQa.Attributes`
+  어셈블리에 두고 `[Conditional("AGENT_QA")]` 로 릴리스 빌드에서 사용처가 지워지게 했다.
+  `text` 를 주면 반환값이 오라클이 된다(화면에 없는 HP·골드 같은 상태). 게임 예외는
+  `fail`, 표시 안 된 메서드는 `error`. 스파이크 프로젝트(Unity 6000.6.8f1, Built-in RP)에서 실측했다.
+  call·press·Scene 뷰 포커스에서의 재포커스·PlayerInput·TextMeshPro·리플레이(드라이버, Test Runner
+  4/4) 모두 통과. URP·게임패드·배치모드 press 는 아직이다.
 
 ### Changed
-- **R3+ 별도 리뷰 담당을 Codex 에서 Antigravity 로 옮겼다** (사장님 2026-12-01).
-  11-27 결정(리뷰는 Antigravity)과 Codex 쪽 «R3+ 별도 리뷰» 문구가 어긋나 있었다.
-  `CLAUDE.md`·`rules/runtime-modes.md`·`docs/rules-reference.md` 를 맞췄다.
+- **구독 구성에 맞춰 세 CLI 의 일을 다시 나눴다.** 사장님 결정(2026-12-01): 구독이 Claude
+  Max $100 · ChatGPT Pro $100 · Google AI Plus 로 바뀌었고, 셋의 한도 모양이 다르다.
+  Codex 는 10월부터 5시간 창 없이 주간 한도만 있고, Claude 는 5시간 창과 주간 한도가
+  둘 다 있다. AI Plus 의 Antigravity 는 주간 쿼터 하나뿐이고 5시간 갱신도 유료 초과
+  사용도 없다. 그래서 대량 읽기·스크린샷 판정·Claude 작업의 R3 리뷰를 Codex 로 옮기고,
+  agy 는 Codex 코드의 R3 리뷰와 세 번째 진단만 맡는다. agy 쿼터가 바닥나 exit 3 이 나면
+  Claude 쪽 별도 서브에이전트가 리뷰하고 보고에 대체 사실을 적는다
+  (`rules/runtime-modes.md` § Subscription budget, `rules/verify-route.md` § 4).
 
 ## v0.6.9 — 2026-11-27
 

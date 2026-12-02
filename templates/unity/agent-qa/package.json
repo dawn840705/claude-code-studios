@@ -1,8 +1,8 @@
 {
   "name": "com.ccs.agent-qa",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Agent QA Bridge",
-  "description": "One entry point (AgentQa.Bridge.Handle) that lets an agent read UI state, click, check expectations and take screenshots during Play mode, plus a PlayMode runner that replays saved steps without an LLM. Compiled only when the AGENT_QA define is set.",
+  "description": "One entry point (AgentQa.Bridge.Handle) that lets an agent read UI state, click, press keys, call game methods marked [AgentQa.Callable], check expectations and take screenshots during Play mode, plus a PlayMode runner that replays saved steps without an LLM. Compiled only when the AGENT_QA define is set.",
   "unity": "6000.0",
   "dependencies": {
     "com.unity.ugui": "2.0.0",

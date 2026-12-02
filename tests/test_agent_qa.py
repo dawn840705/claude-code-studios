@@ -20,7 +20,9 @@ from gate_report import is_valid  # noqa: E402
 
 FAKE_HERA = r'''
 import json, os, sys
-if "exec" not in sys.argv:  # editor stop/play
+if "exec" not in sys.argv:  # editor stop/play, manage_editor focus
+    if os.environ.get("FAKE_ARGV"):
+        open(os.environ["FAKE_ARGV"], "a").write(" ".join(sys.argv[1:]) + "\n")
     print("ok")
     sys.exit(0)
 code = sys.stdin.read()
@@ -95,7 +97,16 @@ def test_check_without_oracle_warns(tmp_path, env):
 
 
 @pytest.mark.parametrize("bad_step", [
-    {"id": 1, "do": "press", "target": "A"},                    # L2 verb
+    {"id": 1, "do": "press", "key": "space", "target": "A"},    # press has no target
+    {"id": 1, "do": "press"},                                   # press without key
+    {"id": 1, "do": "press", "key": "32"},                      # numbers are not key names
+    {"id": 1, "do": "press", "key": "leftCtrl+"},               # dangling chord
+    {"id": 1, "do": "press", "key": "space", "hold_s": 6},
+    {"id": 1, "do": "press", "key": "space", "text": "x"},      # text is for checks only
+    {"id": 1, "do": "click", "target": "A", "key": "space"},    # key is press-only
+    {"id": 1, "do": "call", "method": "AddGold"},               # call without component
+    {"id": 1, "do": "call", "component": "Cheats", "method": "AddGold", "args": [100]},
+    {"id": 1, "do": "call", "component": "Cheats", "method": "AddGold", "timeout_s": 3},
     {"id": 1, "do": "loop"},                                    # unknown verb
     {"id": 1, "do": "click"},                                   # missing target
     {"id": 1, "do": "wait_until", "target": "A", "timeout_s": 31},
@@ -186,7 +197,7 @@ def test_run_requires_play_mode(tmp_path, env):
 
 def test_run_invalid_macro_cannot_run(tmp_path, env):
     out = tmp_path / "r5"
-    bad = write(tmp_path, {"tc": "T", "scene": "Shop", "steps": [{"id": 1, "do": "press"}]})
+    bad = write(tmp_path, {"tc": "T", "scene": "Shop", "steps": [{"id": 1, "do": "press"}]})  # no key
     assert run(["run", "--project", "P", "--out", str(out), bad], env).returncode == 3
 
 
@@ -265,3 +276,56 @@ def test_run_uses_a_fresh_run_id_each_time(tmp_path, env):
         assert run(["run", "--project", "P", "--out", str(out), write(tmp_path, MACRO)], env).returncode == 0
         ids.append(json.loads((out / "result.json").read_text(encoding="utf-8"))["run"])
     assert ids[0] != ids[1]
+
+
+# ---------------------------------------------------------------- L2: press, call
+
+L2_MACRO = {
+    "tc": "TC-jump-01",
+    "scene": "Shop",
+    "steps": [
+        {"id": 1, "do": "call", "component": "Game.Cheats", "method": "SetGold", "args": ["100"]},
+        {"id": 2, "do": "press", "key": "space"},
+        {"id": 3, "do": "press", "key": "leftCtrl+s", "hold_s": 0.5},
+        {"id": 4, "do": "wait_until", "target": "Canvas/HUD/Gold", "text": "100", "timeout_s": 5},
+    ],
+}
+
+
+def test_check_accepts_press_and_call(tmp_path, env):
+    assert run(["check", write(tmp_path, L2_MACRO)], env).returncode == 0
+
+
+def test_call_with_text_is_an_oracle_without_it_is_not():
+    check = {"id": 1, "do": "call", "component": "Player", "method": "Hp", "target": "Player", "text": "10"}
+    _, warnings = agent_qa.validate({"tc": "T", "scene": "S", "steps": [check]})
+    assert warnings == []
+    action = {k: v for k, v in check.items() if k != "text"}
+    _, warnings = agent_qa.validate({"tc": "T", "scene": "S", "steps": [action]})
+    assert warnings
+
+
+def test_run_focuses_game_view_before_each_press(tmp_path, env):
+    argv_log = tmp_path / "argv.txt"
+    e = dict(env, FAKE_ARGV=str(argv_log))
+    r = run(["run", "--project", "P", "--out", str(tmp_path / "r9"), write(tmp_path, L2_MACRO)], e)
+    assert r.returncode == 0, r.stdout + r.stderr
+    focus = [line for line in argv_log.read_text().splitlines() if "focus" in line]
+    assert focus == ["--project P manage_editor focus --type GameView"] * 2
+
+
+def test_promote_keeps_press_and_call_fields(tmp_path, env):
+    run_dir = tmp_path / "s3"
+    run_dir.mkdir()
+    lines = [
+        {"step": {"run": "r", "id": 1, "do": "call", "component": "Game.Cheats", "method": "SetGold",
+                  "args": ["100"]}, "result": {"status": "pass"}},
+        {"step": {"run": "r", "id": 2, "do": "press", "key": "space", "hold_s": 0.2}, "result": {"status": "pass"}},
+        {"step": {"run": "r", "id": 3, "do": "call", "component": "Player", "target": "Player",
+                  "method": "Hp", "text": "10"}, "result": {"status": "pass"}},
+    ]
+    (run_dir / "steps.jsonl").write_text("\n".join(json.dumps(x) for x in lines), encoding="utf-8")
+    dest = tmp_path / "TC.json"
+    assert run(["promote", str(run_dir), "--tc", "T", "--scene", "S", "--to", str(dest)], env).returncode == 0
+    steps = json.loads(dest.read_text(encoding="utf-8"))["steps"]
+    assert steps[0]["args"] == ["100"] and steps[1]["key"] == "space" and steps[1]["hold_s"] == 0.2
