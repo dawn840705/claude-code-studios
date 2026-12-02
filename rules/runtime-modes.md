@@ -50,7 +50,8 @@ Field-tested in StarDiver (its archived contract § v7.9-c, 2026-09-23):
 | Implementation inside the paths it owns (§ Split mode) | The project's write boundary says who touches product code |
 | A bounded implementation task with its files named | Parallel hands, partitioned by path like any subagent |
 | A second diagnosis when the first pass is stuck | A different model does not repeat this context's conclusions |
-| The R3+ separate review ([`verify-route.md`](verify-route.md) § 4), read-only | The reviewer must not be the author — a different model is the strongest "not the author" available |
+| The R3+ separate review of work **Claude** wrote ([`verify-route.md`](verify-route.md) § 4), read-only | The reviewer must not be the author — a different vendor is the strongest "not the author" available |
+| Sweeping large code, logs or docs, and judging screenshots, read-only | It has the largest quota of the three (§ Subscription budget); Claude's and Antigravity's are spent elsewhere |
 
 Not for: anything a few tool calls finish here, R4 actions, or a step whose
 result this turn needs before it can continue.
@@ -66,6 +67,9 @@ nothing else edits its files ([`subagent-collaboration.md`](subagent-collaborati
 
 > 사장님 결정 (2026-11-27): Codex = 구현·이미지 생성, Antigravity = 리뷰·읽기.
 > 두 CLI 가 같은 코드를 나눠 쓰면 충돌과 병합 비용만 늘어나므로 코드는 Codex 만 쓴다.
+>
+> 범위 축소 (2026-12-01, § Subscription budget): 주간 쿼터 하나뿐이라 Codex 가 쓴
+> 코드의 R3+ 리뷰와 세 번째 진단에만 쓴다. 대량 읽기·스크린샷 판정은 Codex 로 옮겼다.
 
 Antigravity (`agy`, Gemini models) **never writes**. `scripts/cli_agent.py agy`
 always runs it in `--mode plan` and refuses `--write`. Because it never writes,
@@ -73,15 +77,15 @@ it needs no path ownership in `runtime.txt`.
 
 | Use Antigravity for | Why |
 |---|---|
-| Reviewing what Codex wrote | Author (OpenAI) and reviewer (Google) from different vendors — the strongest "not the author" for R3+ ([`verify-route.md`](verify-route.md) § 4) |
-| A second diagnosis when Claude and Codex agree but the bug stays | A third model family does not share both their blind spots |
-| Sweeping large code, logs or docs and reporting back | Reading only, so it can run beside a Codex write without a file conflict |
-| Judging a screenshot (UI layout, visual regressions) | Multimodal read; the verdict still goes through a human or a gate |
+| The R3+ review of what Codex wrote | Author (OpenAI) and reviewer (Google) from different vendors — the strongest "not the author" for R3+ ([`verify-route.md`](verify-route.md) § 4) |
+| A third diagnosis when Claude and Codex agree but the bug stays | A third model family does not share both their blind spots |
+
+Nothing else. R1/R2 reviews, summaries and large reads go to Codex, so the weekly
+quota is still there when an R3 change needs it.
 
 Call: `python scripts/cli_agent.py agy "<prompt>" --model <m> --cwd <project> --out <file>`.
-Pick the model by difficulty like Codex: `gemini-3.8-flash-low|medium` for
-reading and summaries, `gemini-4-hydrogen-high` for reviews and diagnosis,
-`-xhigh` only for the hardest. `agy models` lists them.
+Its remaining jobs are reviews and diagnosis, so use `gemini-4-hydrogen-high`,
+and `-xhigh` only for the hardest. `agy models` lists what the plan exposes.
 
 Two traps, both seen on 2026-11-27:
 
@@ -95,6 +99,37 @@ Two traps, both seen on 2026-11-27:
   `%LOCALAPPDATA%\agy`. Run the interpreter's own `python.exe` instead.
 
 Its output is a subagent's report like Codex's: findings to weigh, not a verdict.
+
+## Subscription budget — who carries the load (2026-12-01)
+
+> 사장님 결정 (2026-12-01): 구독이 Claude Max $100 · ChatGPT Pro $100 · Google AI
+> Plus 로 바뀌었다. 한도가 가장 넉넉한 Codex 로 일을 옮기고, agy 는 아껴 쓴다.
+
+What each plan allows, as published on 2026-12-01. None of the three gives a
+number, so plan by shape, not by count:
+
+| Runtime | Plan | Limit shape | Source |
+|---|---|---|---|
+| Claude Code | Max 5x ($100) | 5-hour window **and** a weekly cap | Anthropic Max help page, via [whizi.io](https://whizi.io/resources/claude-max-limits/) (2026-11-14) |
+| Codex | ChatGPT Pro ($100) | **No 5-hour window** since 2026-10-07; weekly cap only | OpenAI pricing page, via [morphllm.com](https://www.morphllm.com/codex-pricing) (2026-11-05) |
+| Antigravity | Google AI Plus | **Weekly quota only** — no 5-hour refresh, no paid overage; Gemini CLI lists Plus as unsupported | [antigravity.google/docs/plans](https://antigravity.google/docs/plans/) |
+
+So the split is:
+
+| Who | Takes | Does not take |
+|---|---|---|
+| **Claude** | Orchestration, planning, gates, artifacts, final judgement on every report | Bulk implementation — that is what spends its weekly cap |
+| **Codex** | Implementation, image generation, R3+ review of Claude's work, large reads, screenshot judgements, second diagnosis | Reviewing its own code at R3+ |
+| **Antigravity** | R3+ review of Codex's code, third diagnosis | Anything else |
+
+**When Antigravity's quota runs out**, the runner exits 3 (empty result). That is
+no verdict, not a pass ([`verify-route.md`](verify-route.md) § 3). The R3 review of
+Codex's code then goes to a separate Claude subagent under the same § 4 brief, and
+the report names the substitution: `reviewer: claude subagent (agy exit 3)`. Do not
+retry `agy` the same week, and do not hand the review back to Codex.
+
+Re-check these limits when a plan changes or a runtime starts hitting its cap
+early; the sources above are the place to start.
 
 ## The three modes
 

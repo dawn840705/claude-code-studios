@@ -111,7 +111,7 @@ echo "work-records: one fact, one home (commit / session state / minutes / lesso
 # At ~24K characters this plugin's 90 descriptions overflowed it, and the skills
 # past the cut-off lost their description and stopped auto-triggering, with no
 # warning anywhere. That cut hit every team-* orchestrator for a month.
-# v0.6.10 trimmed the descriptions to ~12K, so this only warns if they grow back.
+# v0.6.11 trimmed the descriptions to ~12K, so this only warns if they grow back.
 # Measured cut (2026-12-01, v0.6.7 install, no setting): descriptions shown up to
 # review-all-gdds = 15,657 bytes, scope-check onward name-only.
 # shortcut: the budget is shared with every other installed skill, so this is a

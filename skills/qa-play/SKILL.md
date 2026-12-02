@@ -1,6 +1,6 @@
 ---
 name: qa-play
-description: "Agent plays a Unity game through the in-game bridge to check one test case and saves a replay CI can run. Use when a criterion can only be confirmed by playing ('에이전트 QA'). Not for unit-testable logic."
+description: "Agent plays a Unity game through the in-game bridge (UI clicks, key presses, marked game methods) to check one test case and saves a replay CI can run. Use when a criterion can only be confirmed by playing ('에이전트 QA'). Not for unit-testable logic."
 argument-hint: "<TC id | story path> [--project <unity project path>] [--replay]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
@@ -17,7 +17,7 @@ Three pieces, one contract:
 
 | Piece | Where | Job |
 |---|---|---|
-| Bridge | `templates/unity/agent-qa/` → project `Packages/com.ccs.agent-qa/` | `AgentQa.Bridge.Handle(json)`: snapshot · click · expect · wait_until · checkpoint |
+| Bridge | `templates/unity/agent-qa/` → project `Packages/com.ccs.agent-qa/` | `AgentQa.Bridge.Handle(json)`: snapshot · click · press · call · expect · wait_until · checkpoint |
 | Driver | `scripts/agent_qa.py` | sends steps through `hera-agent-unity exec`; `step` · `run` · `check` · `promote` |
 | Replay runner | `Packages/com.ccs.agent-qa/Tests/ReplayTests.cs` | PlayMode test that replays `tests/agent-qa/*.json`, no LLM |
 
@@ -30,7 +30,7 @@ Three pieces, one contract:
 | `3` | could not run — no hera, no bridge answer, not playing, wrong scene, invalid macro | **BLOCKED** — no verdict exists; never read this as a pass |
 
 `step` adds `1` = pending (a `wait_until` not yet true). `check` returns `1` when a
-macro has no `expect`/`wait_until` — a replay without an oracle proves nothing.
+macro has no `expect`/`wait_until`/`call` with `text` — a replay without an oracle proves nothing.
 
 ## Phase 1 — Preflight
 
@@ -76,7 +76,9 @@ status: approved        # draft | approved | retired
 - Run only `approved` cases. You may draft a case from a story acceptance criterion, but
   save it as `draft` and ask the user to approve it — the agent does not approve its own test.
 - The **Oracle** line must name things the bridge can check: a path plus a `text`
-  (`equals`/`contains`), a `state` (`interactable`/`not_interactable`), or `absent`.
+  (`equals`/`contains`), a `state` (`interactable`/`not_interactable`), or `absent` —
+  or, for state that is not on screen, a `[AgentQa.Callable]` method and its return
+  value (`Player.Hp() == "10"`).
   `absent` also requires the parent path to exist, so a typo cannot pass it vacuously.
   If the expectation is a feeling ("the jump feels responsive"), it is not this skill's
   test: route it to `/playtest-report` and say so.
@@ -100,8 +102,20 @@ status: approved        # draft | approved | retired
 4. Budget: at most **40 steps and 10 minutes** per case. Over budget → stop, report
    **BLOCKED** ("could not reach the precondition"), and say where it got stuck.
 
-`click` reaches UI only (RectTransform under a Canvas). Keyboard/gamepad input (`press`)
-and game functions (`call`) are not in this version — say so instead of improvising C#.
+`click` reaches UI only (RectTransform under a Canvas). For the rest:
+
+- **`press`** — keyboard input: `{"do":"press","key":"space"}`, chords as `"leftCtrl+s"`,
+  `hold_s` up to 5 (default 0.1). Names are Input System `Key` names. The answer only says
+  the key went down; follow it with **`wait_until`**, not `expect` — the game reacts on a
+  later frame. An `error` about Game view focus means the key would have been dropped:
+  BLOCKED, not a game bug. New Input System only; gamepad and mouse are not covered.
+- **`call`** — runs a game method marked `[AgentQa.Callable]` and nothing else:
+  `{"do":"call","target":"Player","component":"Health","method":"Heal","args":["10"]}`, or a
+  static one with no `target` and the full type name in `component`. Use it to set a
+  precondition the UI cannot reach quickly, or with `text` to check a return value. A method
+  that is not marked answers `error`: ask the user to mark it — do not reach for free C#.
+  A `call` that sets up state counts as a step the human reviewer must see; name it in
+  `review.md` so a shortcut past the real flow is visible.
 
 ## Phase 4 — Verdict and evidence
 
