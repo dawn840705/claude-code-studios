@@ -23,8 +23,10 @@
 
 Exit code (docs/deterministic-gates.md 계약):
     0 — CLI 가 정상 종료했고 결과 파일이 비어 있지 않다
-    3 — 실행 불가: CLI 없음, 시간 초과, 비정상 종료, 빈 결과 — **판정 없음**
-    (1·2 는 쓰지 않는다. 내용의 좋고 나쁨은 이 스크립트가 정하지 않는다.)
+    3 — 실행 불가: 인자 오류, CLI 없음·실행 실패, 시간 초과, 비정상 종료, 빈 결과
+        — **판정 없음**
+    (1·2 는 쓰지 않는다. 내용의 좋고 나쁨은 이 스크립트가 정하지 않는다. argparse 의
+    기본 exit 2 도 3 으로 바꾼다 — 2 는 계약상 «중단 판정» 이라 오독된다.)
 """
 
 from __future__ import annotations
@@ -86,7 +88,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True, help="최종 응답을 쓸 파일")
     p.add_argument("--timeout", type=int)
     p.add_argument("--write", action="store_true", help="codex 전용: 쓰기 권한")
-    a = p.parse_args(argv)
+    try:
+        a = p.parse_args(argv)
+    except SystemExit as e:
+        if e.code in (0, None):  # --help
+            raise
+        return fail("인자 오류 — 위 usage 를 볼 것")
 
     if a.write and a.tool == "agy":
         return fail("agy 는 리뷰·읽기 전용이다 (--write 불가). 구현은 codex 로.")
@@ -101,10 +108,13 @@ def main(argv: list[str] | None = None) -> int:
         os.remove(a.out)  # 지난 실행의 결과를 이번 성공으로 읽지 않게
 
     timeout = a.timeout or DEFAULT_TIMEOUT_S[a.tool]
-    proc = subprocess.Popen(build_command(a.tool, binary, a), cwd=a.cwd,
-                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, encoding="utf-8",
-                            errors="replace", start_new_session=os.name != "nt")
+    try:
+        proc = subprocess.Popen(build_command(a.tool, binary, a), cwd=a.cwd,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                                errors="replace", start_new_session=os.name != "nt")
+    except OSError as e:
+        return fail(f"`{binary}` 를 실행하지 못했다: {e}")
     try:
         stdout, stderr = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -118,6 +128,8 @@ def main(argv: list[str] | None = None) -> int:
             data = json.loads(stdout)
         except json.JSONDecodeError:
             return fail("agy 출력이 JSON 이 아니다")
+        if not isinstance(data, dict):
+            return fail("agy 출력이 JSON 객체가 아니다")
         if data.get("status") != "SUCCESS":
             return fail(f"agy status = {data.get('status')!r}")
         if not data.get("response") and data.get("denied_actions"):

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **`scripts/cli_agent.py` 가 «실행 불가» 를 exit 3 이 아닌 코드로 내던 세 경로.**
+  인자 오류(`--model`·`--out` 누락, 모르는 도구)는 argparse 기본값 exit 2 로 끝나
+  게이트 계약의 «중단 판정» 으로 읽혔다. PATH 에는 있지만 실행되지 않는 CLI 와
+  JSON 객체가 아닌 `agy` 출력은 traceback 과 exit 1 로 끝났다. 셋 다 exit 3 으로 고쳤고,
+  codex 쪽 CLI 부재·작업 폴더 부재·`agy` 에 쓰기·권한 우회 플래그가 붙지 않는지도
+  테스트로 묶었다.
+- **문서가 Codex 쓰기 호출을 아직 raw `codex exec` 로 안내하던 곳.** `CLAUDE.md` 와
+  `docs/rules-reference.md` 가 `scripts/cli_agent.py codex --write` 를 가리키게 했고,
+  rules-reference 의 «역할 분담 미정» 문구를 v0.6.10 의 구독 기준 배분에 맞췄다.
+
 ## v0.6.10 — 2026-12-02
 
 `/qa-play` 가 키를 누르고 게임 함수를 부를 수 있게 됐고, 바뀐 구독 구성에 맞춰
