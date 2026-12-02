@@ -1,6 +1,6 @@
 ---
 name: skill-improve
-description: "Improve a skill using a test-fix-retest loop. Runs static checks, proposes targeted fixes, rewrites the skill, re-tests, and keeps or reverts based on score change."
+description: "Improve a skill with a test-fix-retest loop, keeping or reverting by score. Use when a skill misbehaves or fails /skill-test."
 argument-hint: "[skill-name]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash

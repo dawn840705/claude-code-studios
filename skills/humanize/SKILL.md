@@ -1,6 +1,6 @@
 ---
 name: humanize
-description: AI가 쓴 한글 텍스트를 자연스럽게 윤문하는 진입 명령. humanize-korean 파이프라인을 Fast 모드(기본)로 실행하고 `--strict`면 정밀 3콜(진단→겨냥 윤문→finalize). 트리거 — "/humanize". **명시적 슬래시 호출 전용** — 자연어로 윤문을 요청받았을 때는 이 래퍼가 아니라 `humanize-korean` 오케스트레이터를 쓴다.
+description: "AI가 쓴 한글 윤문의 슬래시 진입점(/humanize, --strict 는 정밀 모드). 명시적 호출 전용이며, 자연어 윤문 요청은 humanize-korean 이 받는다."
 argument-hint: "[윤문할 텍스트 또는 파일 경로] [--strict]"
 user-invocable: true
 allowed-tools: Read, Glob, Bash, Task

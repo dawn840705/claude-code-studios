@@ -1,6 +1,6 @@
 ---
 name: self-loop
-description: "Iterate on a deliverable until it meets strict pass criteria — plan, execute, score each criterion 1-10 with evidence, fix the lowest score first, repeat until all criteria score 8+. Built-in guards against score inflation and runaway loops (max 5 iterations, stop on 2 stalled rounds). Use when the user says 'loop until done', '될 때까지 반복', 'keep fixing until it passes', 'self-loop', or when reworking after a FAIL from /smoke-check, /gate-check, or /story-done."
+description: "Iterate a deliverable until every criterion scores 8+ (max 5 rounds, stop on stall). Use when the user says 'loop until it passes', '될 때까지', or after a FAIL from /smoke-check, /gate-check or /story-done."
 argument-hint: "[what to build/fix] [--criteria \"...\"] [--max N]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash

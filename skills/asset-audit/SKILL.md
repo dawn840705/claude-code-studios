@@ -1,6 +1,6 @@
 ---
 name: asset-audit
-description: "Audits game assets for compliance with naming conventions, file size budgets, format standards, and pipeline requirements. Identifies orphaned assets, missing references, and standard violations."
+description: "Audit game assets for naming, size budgets, formats, orphans and missing references. Use when checking assets against pipeline standards."
 argument-hint: "[category|all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep

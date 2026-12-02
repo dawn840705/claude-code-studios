@@ -1,6 +1,6 @@
 ---
 name: team-audio
-description: "Orchestrate audio team: audio-director + sound-designer + technical-artist + gameplay-programmer for full audio pipeline from direction to implementation."
+description: "Run the audio team (audio-director, sound-designer, technical-artist, gameplay-programmer) from direction to implementation. Use for a feature's full audio pass."
 argument-hint: "[feature or area to design audio for]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Task, AskUserQuestion, TodoWrite
