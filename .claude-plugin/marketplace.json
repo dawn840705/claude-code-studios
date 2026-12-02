@@ -8,7 +8,7 @@
       "name": "claude-code-studios",
       "source": "./",
       "description": "Full software studio for Claude Code: 45 specialist agents across game AND app/web/service development, 91 workflow skills, and production hooks covering pre-production through live-ops. v0.6.9 adds /qa-play, where the agent plays a Unity game through a debug-only bridge and the bridge's live expect checks are the verdict, plus scripts/cli_agent.py, one runner for Codex (implementation, image generation) and Antigravity (read-only review). (v0.6.8 made Codex a subagent of this studio: Claude Code orchestrates and calls Codex through the Codex CLI (codex exec with stdin closed, not the codex-rescue subagent), runtime.txt split now means 'Codex owns these paths', and the codex mode is deprecated. A usage audit across two machines deprecated 8 rarely-reachable skills (removal in v0.7.0) and trimmed session-start noise; v0.6.7 delivered hook advisories to the model and added opt-in decision authority; v0.6.6 added the install-registry gate.)",
-      "version": "0.6.9",
+      "version": "0.6.10",
       "author": {
         "name": "Cannon Kingdom Dev"
       },
