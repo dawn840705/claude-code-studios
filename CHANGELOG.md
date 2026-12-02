@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.6.10 — 2026-12-02
+
+`/qa-play` 가 키를 누르고 게임 함수를 부를 수 있게 됐고, 바뀐 구독 구성에 맞춰
+Codex·Antigravity 의 일을 다시 나눈 릴리스다.
 
 ### Added
 - **`/qa-play` L2 — 키 입력(`press`)과 게임 함수 호출(`call`).** `press` 는 게임이 이미
