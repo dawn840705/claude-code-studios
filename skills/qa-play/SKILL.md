@@ -43,8 +43,8 @@ Run every check before touching the game. Each miss is **BLOCKED** with its fix.
    - copy `templates/unity/agent-qa/` to `Packages/com.ccs.agent-qa/`
    - add `AGENT_QA` to the Standalone scripting define symbols (release builds must not have it)
    - add `"testables": ["com.ccs.agent-qa"]` to `Packages/manifest.json` (otherwise the replay tests are invisible)
-   - **split runtime** (`production/runtime.txt` = `split`): `Packages/**` and `ProjectSettings/**`
-     are Codex's paths. Hand the install to Codex (`scripts/cli_agent.py codex --write …`,
+   - **split runtime** (`production/runtime.txt` = `split`): if its partition gives `Packages/**`
+     or `ProjectSettings/**` to Codex (older partitions do), hand the install to Codex (`scripts/cli_agent.py codex --write …`,
      `rules/runtime-modes.md`) and verify its diff; do not write them yourself.
 4. **Compiled.** `hera-agent-unity console --type error` is empty, then one probe:
    `python scripts/agent_qa.py step --project <p> '{"do":"snapshot"}'`. Exit 3 here means

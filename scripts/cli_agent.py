@@ -11,9 +11,10 @@
   - 모델을 안 넘기면 모든 일이 기본 모델로 돈다 → --model 필수
   - 멈춘 호출을 «아무 말 없음 = 성공» 으로 읽는다 → 시간 제한 + 빈 결과는 exit 3
 
-역할은 고정이다 (사장님 2026-11-27):
-  codex — 구현·이미지 생성. --write 일 때만 쓰기 권한 (workspace-write).
-  agy   — 리뷰·읽기 전용. 항상 plan 모드. 쓰기 옵션이 없다.
+역할은 고정이다 (사장님 2026-12-12 — 코드는 Claude 가 직접 쓴다):
+  codex — 아트 (2D·3D 그래픽, 이미지, 모델링, 리깅, 애니메이션).
+          --write 일 때만 쓰기 권한 (workspace-write).
+  agy   — 리뷰 전용. 항상 plan 모드. 쓰기 옵션이 없다.
 
 사용 예:
     python scripts/cli_agent.py codex --model gpt-6-sol --effort medium \
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
 
     if a.write and a.tool == "agy":
-        return fail("agy 는 리뷰·읽기 전용이다 (--write 불가). 구현은 codex 로.")
+        return fail("agy 는 리뷰·읽기 전용이다 (--write 불가). 아트는 codex, 코드는 Claude 가 쓴다.")
     if not os.path.isdir(a.cwd):
         return fail(f"작업 폴더가 없다: {a.cwd}")
     binary = shutil.which(a.tool)
