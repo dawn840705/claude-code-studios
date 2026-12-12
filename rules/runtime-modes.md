@@ -21,9 +21,9 @@ Field-tested in StarDiver (its archived contract § v7.9-c, 2026-09-23):
 
 | Work | Call |
 |---|---|
-| Write — implementation, scenes, assets | `python scripts/cli_agent.py codex "<prompt>" --model <m> --effort <e> --cwd <project> --out <file> --write`, as a background Bash job. It closes stdin (left open, Codex waits for input and stalls — 15 minutes lost on 9-23), kills the whole process tree on timeout, and exits 3 when the run produced nothing. The raw form `codex exec -C <project> -m <model> "<prompt>" < /dev/null` still works. |
+| Write — art assets (2D/3D, models, rigs, animation) | `python scripts/cli_agent.py codex "<prompt>" --model <m> --effort <e> --cwd <project> --out <file> --write`, as a background Bash job. It closes stdin (left open, Codex waits for input and stalls — 15 minutes lost on 9-23), kills the whole process tree on timeout, and exits 3 when the run produced nothing. The raw form `codex exec -C <project> -m <model> "<prompt>" < /dev/null` still works. |
 | Images — concept art, sprites, icons | Same call with `--write`; ask Codex to use its built-in image tool and copy the result into the project. Verified 2026-11-27: a 256×256 sprite in 52 s with no `OPENAI_API_KEY`, so it draws on the ChatGPT plan quota rather than a per-call API bill **[확인 필요: 한도 소진 규칙]**. Feed it the prompts `/asset-spec` writes, then `/remove-bg` → `/asset-audit`. Give it the project as `--cwd`, not a bare output folder: the user's Codex rules create an `Inbox.md` in whatever root it starts in. |
-| Read — review, cross-check, research | The codex plugin's companion: `codex-companion.mjs task --background "<prompt>"`, then `status` / `result`; or `review` / `adversarial-review`. |
+| Read — art references, asset checks (reviews go to Antigravity since 2026-12-12) | The codex plugin's companion: `codex-companion.mjs task --background "<prompt>"`, then `status` / `result`; or `review` / `adversarial-review`. |
 
 - **Do not call it through the `codex:codex-rescue` subagent.** When that
   subagent ends, the Codex turn ends with it (`turn_aborted`, 9-23 incident).
@@ -45,31 +45,31 @@ Field-tested in StarDiver (its archived contract § v7.9-c, 2026-09-23):
 
 ### When to hand it work
 
+> 사장님 결정 (2026-12-12): 계획·기획·코드는 Claude, 2D·3D 그래픽·모델링·리깅·
+> 애니메이션 같은 아트 작업은 Codex, 리뷰는 Antigravity. 12-01 의 Codex 중심안을 대체한다.
+
 | Use Codex for | Why |
 |---|---|
-| Implementation inside the paths it owns (§ Split mode) | The project's write boundary says who touches product code |
-| A bounded implementation task with its files named | Parallel hands, partitioned by path like any subagent |
-| A second diagnosis when the first pass is stuck | A different model does not repeat this context's conclusions |
-| The R3+ separate review of work **Claude** wrote ([`verify-route.md`](verify-route.md) § 4), read-only | The reviewer must not be the author — a different vendor is the strongest "not the author" available |
-| Sweeping large code, logs or docs, and judging screenshots, read-only | It has the largest quota of the three (§ Subscription budget); Claude's and Antigravity's are spent elsewhere |
+| Art: 2D/3D graphics, images, sprites, icons, modeling, rigging, animation | Art is its whole job (§ Subscription budget) |
+| Art work inside the paths it owns (§ Split mode) | The project's write boundary says who touches the art paths |
 
-Not for: anything a few tool calls finish here, R4 actions, or a step whose
+Not for: code, planning, design docs, reviews or diagnosis — those stay with
+Claude (code) and Antigravity (review). Not for R4 actions, or a step whose
 result this turn needs before it can continue.
 
 ### What comes back is a subagent's report
 
 Codex output is held to the same rule as any agent's: it describes intent, not
-results. **Read the returned diff and run the gates before reporting done.** A
-Codex review returns findings; you decide what to fix. While Codex is writing,
+results. **Read the returned diff and run the gates before reporting done.** While Codex is writing,
 nothing else edits its files ([`subagent-collaboration.md`](subagent-collaboration.md) § 2.1).
 
-## Antigravity is a second CLI subagent — reviewer and reader only (2026-11-27)
+## Antigravity is a second CLI subagent — the reviewer (2026-11-27, 2026-12-12)
 
-> 사장님 결정 (2026-11-27): Codex = 구현·이미지 생성, Antigravity = 리뷰·읽기.
-> 두 CLI 가 같은 코드를 나눠 쓰면 충돌과 병합 비용만 늘어나므로 코드는 Codex 만 쓴다.
+> 사장님 결정 (2026-11-27): Antigravity = 리뷰·읽기 전용, 코드는 쓰지 않는다.
 >
-> 범위 축소 (2026-12-01, § Subscription budget): 주간 쿼터 하나뿐이라 Codex 가 쓴
-> 코드의 R3+ 리뷰와 세 번째 진단에만 쓴다. 대량 읽기·스크린샷 판정은 Codex 로 옮겼다.
+> 역할 확정 (2026-12-12, § Subscription budget): 리뷰는 Antigravity 가 맡는다 —
+> Claude 가 쓴 코드와 Codex 가 만든 아트 모두. 12-01 의 «Codex 코드 R3 리뷰·3차
+> 진단만» 제한을 대체한다.
 
 Antigravity (`agy`, Gemini models) **never writes**. `scripts/cli_agent.py agy`
 always runs it in `--mode plan` and refuses `--write`. Because it never writes,
@@ -77,11 +77,11 @@ it needs no path ownership in `runtime.txt`.
 
 | Use Antigravity for | Why |
 |---|---|
-| The R3+ review of what Codex wrote | Author (OpenAI) and reviewer (Google) from different vendors — the strongest "not the author" for R3+ ([`verify-route.md`](verify-route.md) § 4) |
-| A third diagnosis when Claude and Codex agree but the bug stays | A third model family does not share both their blind spots |
+| The R3+ separate review of Claude's code and Codex's art | Author and reviewer from different vendors — the strongest "not the author" for R3+ ([`verify-route.md`](verify-route.md) § 4) |
+| A second diagnosis when Claude's first pass is stuck | A different model family does not repeat this context's conclusions |
 
-Nothing else. R1/R2 reviews, summaries and large reads go to Codex, so the weekly
-quota is still there when an R3 change needs it.
+Its weekly quota now carries every R3+ review, so do not spend it on R1/R2
+checks — those stay with the file's own gates and Claude's review.
 
 Call: `python scripts/cli_agent.py agy "<prompt>" --model <m> --cwd <project> --out <file>`.
 Its remaining jobs are reviews and diagnosis, so use `gemini-4-hydrogen-high`,
@@ -100,10 +100,14 @@ Two traps, both seen on 2026-11-27:
 
 Its output is a subagent's report like Codex's: findings to weigh, not a verdict.
 
-## Subscription budget — who carries the load (2026-12-01)
+## Subscription budget — who carries the load (2026-12-01, roles 2026-12-12)
 
 > 사장님 결정 (2026-12-01): 구독이 Claude Max $100 · ChatGPT Pro $100 · Google AI
-> Plus 로 바뀌었다. 한도가 가장 넉넉한 Codex 로 일을 옮기고, agy 는 아껴 쓴다.
+> Plus 로 바뀌었다.
+>
+> 사장님 결정 (2026-12-12): 1. 계획/기획/코드 — 클로드 · 2. 2D·3D 그래픽, 모델링,
+> 리깅, 애니메이션 등 아트 작업 — 코덱스 · 3. 리뷰 — 안티그래비티. 12-01 의 «Codex
+> 가 구현·리뷰·대량 읽기까지 맡는» 배분을 대체한다.
 
 What each plan allows, as published on 2026-12-01. None of the three gives a
 number, so plan by shape, not by count:
@@ -118,15 +122,19 @@ So the split is:
 
 | Who | Takes | Does not take |
 |---|---|---|
-| **Claude** | Orchestration, planning, gates, artifacts, final judgement on every report | Bulk implementation — that is what spends its weekly cap |
-| **Codex** | Implementation, image generation, R3+ review of Claude's work, large reads, screenshot judgements, second diagnosis | Reviewing its own code at R3+ |
-| **Antigravity** | R3+ review of Codex's code, third diagnosis | Anything else |
+| **Claude** | Orchestration, planning, design docs, **code** (implementation and tests), gates, artifacts, final judgement on every report | Art assets — those go to Codex |
+| **Codex** | **Art**: 2D/3D graphics, image generation, modeling, rigging, animation | Code, reviews, diagnosis |
+| **Antigravity** | **Review**: the R3+ separate review of Claude's code and Codex's art, second diagnosis — read-only | Writing anything |
+
+What this costs: code now spends Claude's 5-hour window and weekly cap, and every
+R3+ review spends Antigravity's single weekly quota, so the fallback below will
+fire more often than under the 12-01 split.
 
 **When Antigravity's quota runs out**, the runner exits 3 (empty result). That is
-no verdict, not a pass ([`verify-route.md`](verify-route.md) § 3). The R3 review of
-Codex's code then goes to a separate Claude subagent under the same § 4 brief, and
-the report names the substitution: `reviewer: claude subagent (agy exit 3)`. Do not
-retry `agy` the same week, and do not hand the review back to Codex.
+no verdict, not a pass ([`verify-route.md`](verify-route.md) § 3). The R3 review
+then goes to a separate Claude subagent under the same § 4 brief, and the report
+names the substitution: `reviewer: claude subagent (agy exit 3)`. Do not retry
+`agy` the same week, and do not hand the review to Codex.
 
 Re-check these limits when a plan changes or a runtime starts hitting its cap
 early; the sources above are the place to start.
@@ -135,8 +143,8 @@ early; the sources above are the place to start.
 
 | Mode | What it means now | This plugin's job |
 |---|---|---|
-| `claude` | Claude Code runs the studio; Codex, if used, takes tasks case by case | **Full studio.** Orchestrate the agents, run every gate, own every artifact. This is the default. |
-| `split` | Claude Code runs the studio, and **Codex owns a declared set of paths** (typically product code and assets) | **Full studio, but never write a path Codex owns** — hand that work to Codex (§ How to call it) and review what comes back. § Split mode. |
+| `claude` | Claude Code runs the studio; Codex (art) and Antigravity (review), if used, take tasks case by case | **Full studio.** Orchestrate the agents, run every gate, own every artifact. This is the default. |
+| `split` | Claude Code runs the studio, and **Codex owns a declared set of paths** (since 2026-12-12, art asset paths) | **Full studio, but never write a path Codex owns** — hand that work to Codex (§ How to call it) and review what comes back. § Split mode. |
 | `codex` | Codex runs a studio of its own (`codex-code-studios`) | **Deprecated** (next release after v0.6.7) — no project is worked this way any more. The hook still parses it and flags it; it stays for at least one minor version. **Stand down**: answer questions and do explicitly requested one-off edits only. Confirm with the user and change the file. |
 
 ## How a session knows which mode it is in
@@ -234,10 +242,14 @@ The only thing either side reads without being told is its own contract file;
 
 ### Which strengths go to which runtime
 
-Per project, written as paths in `runtime.txt`. The one settled example:
-StarDiver (2026-11-01) gives Codex `Assets/**`, `ProjectSettings/**`,
-`Packages/**` and most of `Tools/**`, and keeps `Documents/**` and `.claude/**`
-for Claude — Claude plans, orders and reviews; it does not edit product code.
+Per project, written as paths in `runtime.txt`. Since 2026-12-12 the default is:
+Codex owns the art asset paths only (e.g. `Assets/Art/**`, `Assets/Animations/**`),
+and code, settings, packages and docs stay with Claude. Write the paths the project
+actually uses.
+
+StarDiver's partition (2026-11-01: Codex owns `Assets/**`, `ProjectSettings/**`,
+`Packages/**` and most of `Tools/**`) predates this and gives Codex code. Re-cut
+it with the user before the next split-mode task there.
 
 ## Cross-repo relationship
 

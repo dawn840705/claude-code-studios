@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.6.12 — 2026-12-12
+
+세 런타임의 역할을 사장님 결정(2026-12-12)대로 다시 나눈 패치다. 스킬 이름·슬래시
+명령·산출물 경로는 바뀌지 않았다.
+
+### Changed
+- **역할 배분: Claude = 계획·기획·코드, Codex = 아트, Antigravity = 리뷰.** Codex 는
+  2D·3D 그래픽, 이미지, 모델링, 리깅, 애니메이션만 맡고 코드·리뷰·대량 읽기에서
+  빠진다. Antigravity 는 Claude 코드와 Codex 아트 모두의 R3+ 리뷰와 두 번째 진단을
+  맡는다. 쿼터 소진(exit 3) 때 Claude 별도 서브에이전트로 넘기는 폴백은 그대로다.
+  12-01 배분(v0.6.10)을 대체한다 — `rules/runtime-modes.md`, `rules/verify-route.md` § 4,
+  `CLAUDE.md`, `scripts/cli_agent.py` 설명.
+- **`detect-runtime-mode.sh` 가 `claude`·`split` 모드에서 세 런타임의 역할을 한 줄로
+  알린다.** 전에는 Codex 만 언급하고 Antigravity 는 빠져 있었다.
+- **`split` 기본 분할은 아트 경로만 Codex 몫.** 코드를 Codex 에 준 기존 분할
+  (StarDiver 11-01)은 다음 split 작업 전에 사용자와 다시 자른다. `/qa-play` 설치
+  안내는 분할을 읽고 판단하도록 고쳤다.
+- **매니페스트·마켓 설명에 세 런타임 구성을 명시**하고 keywords 에 `codex`,
+  `antigravity`, `multi-runtime` 을 넣었다.
+
 ## v0.6.11 — 2026-12-02
 
 스킬 설명을 줄여 기본 스킬 목록 예산 안에 모든 스킬이 설명과 함께 들어가게 한 패치다.

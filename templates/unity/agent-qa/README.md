@@ -21,7 +21,7 @@ replays them as PlayMode tests with no LLM.
    without the define. Unmarked methods are not callable at all — keep cheats and setup
    helpers small and named for what they do (`SetGold`, `SkipTutorial`).
 
-In a `split` runtime project these paths belong to Codex (`rules/runtime-modes.md`).
+In a `split` runtime project, check `production/runtime.txt`: if its partition gives these paths to Codex, Codex installs them (`rules/runtime-modes.md`).
 
 ## Steps
 

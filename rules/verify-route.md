@@ -90,9 +90,9 @@ At **R3+**, verification goes to a **separate subagent** that receives:
 - an explicit prohibition on editing anything
 
 Who that reviewer is depends on who wrote the change
-([`runtime-modes.md`](runtime-modes.md) § Subscription budget): Claude's work →
-Codex, read-only; Codex's work → Antigravity; Antigravity exit 3 → a separate
-Claude subagent, named as the substitute in the report.
+([`runtime-modes.md`](runtime-modes.md) § Subscription budget, 2026-12-12):
+Claude's code and Codex's art → Antigravity, read-only; Antigravity exit 3 → a
+separate Claude subagent, named as the substitute in the report.
 
 It returns defect tickets, not a score
 ([`self-loop.md`](self-loop.md) § 2.1) — and per

@@ -188,3 +188,13 @@ def test_hook_is_registered_in_the_plugin_manifest():
         for h in entry["hooks"]
     ]
     assert any("detect-runtime-mode.sh" in c for c in commands)
+
+
+@pytest.mark.parametrize("declared", ["", "split\nCodex: Assets/Art/**\n"])
+def test_live_modes_name_all_three_roles(tmp_path, declared):
+    """2026-12-12 split: Claude = code, Codex = art, Antigravity = review — agy must not go unmentioned."""
+    if declared:
+        write_runtime(tmp_path, declared)
+    out = run(tmp_path)
+    assert "Codex = art" in out
+    assert "Antigravity (agy) = R3+ review" in out

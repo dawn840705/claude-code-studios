@@ -3,7 +3,8 @@
 # Event: SessionStart
 # Purpose: Report which runtime is working this project, so the orchestrator knows
 #          whether to run the full studio, stand down, or work a partition.
-#          Codex is a subagent of this studio (called via the Codex CLI). `split`
+#          Roles (2026-12-12): Claude plans and writes code, Codex (a CLI
+#          subagent) does art, Antigravity (agy, read-only) reviews. `split`
 #          declares which paths Codex owns; `codex` (Codex running its own studio)
 #          is deprecated but still parsed so old projects are not misread.
 # Cross-platform: Windows Git Bash compatible.
@@ -43,6 +44,11 @@ case "$MODE" in
   claude)
     echo "→ Full studio. Orchestrate agents, run gates, own artifacts — unchanged behaviour."
     echo "→ Codex is a subagent here: codex exec with an explicit model and stdin closed, not codex:codex-rescue (rules/runtime-modes.md § How to call it)." ;;
+esac
+
+case "$MODE" in
+  claude|split)
+    echo "→ Roles: Claude = planning, design, code · Codex = art (2D/3D, modeling, rigging, animation) · Antigravity (agy) = R3+ review, read-only; agy exit 3 → a separate Claude subagent reviews (rules/runtime-modes.md § Subscription budget)." ;;
   codex)
     echo "→ DEPRECATED mode 'codex': Codex now runs as a subagent of this studio, not its own studio. Confirm with the user, then set ${FILE} to claude or split." ;;
 esac
