@@ -103,6 +103,7 @@ echo "verify-route: route CHECKING by reversibility — R1 file gate | R2 gates+
 echo "decision-lifecycle: a pinned decision in CLAUDE.md is not reopened — report contrary evidence and stop; pins need evidence + revisit trigger. A '## 결정 권한' section in the project CLAUDE.md delegates other calls to agents (opt-in, § 4.1). rules/decision-lifecycle.md"
 echo "claim-confidence: mark numbers/statutes/prices/competitor facts as sourced, (추정) + basis, or [확인 필요]; never write them from memory. rules/claim-confidence.md"
 echo "subagent-collaboration: fan out only for 4+ disciplines; assign file ownership before spawning — two agents never get the same file. rules/subagent-collaboration.md"
+echo "thread-model: Opus when the thread must decide what to do, Sonnet when it executes/relays/tidies settled work; raise effort before the model; Fable only if Opus at high+ is still stuck, or for the final pre-launch payment/save/security call. A thread never switches itself — at a switch point, tell the user to write «소넷으로 바꿔». rules/thread-model.md"
 echo "work-records: one fact, one home (commit / session state / minutes / lesson / ADR); things only a person can do go to production/human-actions.md. rules/work-records.md"
 
 # --- Skill listing budget ---
