@@ -52,6 +52,7 @@ Generated: [Date]
 - [ ] No memory leaks (verified via extended soak test)
 - [ ] Build size within platform limits
 - [ ] Build version correctly set and tagged in source control
+- [ ] Ads (if applicable): the launch build carries the **real** ad units, confirmed from the built artifact, not from the build flag; test builds stayed on test units
 
 ### Code Quality
 - [ ] TODO count: [N] (zero required for launch, or documented exceptions)

@@ -117,6 +117,7 @@ Add platform-specific sections based on the argument:
 - [ ] Background behavior correct (pause, resume, terminate)
 - [ ] Push notification permissions handled correctly
 - [ ] In-app purchase flow tested (if applicable)
+- [ ] Ads (if applicable): internal test / TestFlight builds use the ad network's **test ad units**, so team taps never count as invalid traffic; the release build is checked **from the built artifact** (AAB / Xcode export) to carry the real units. Test units send no server-side reward verification, so rewarded-ad payouts need a separate check on a real-unit build
 - [ ] App size within store limits
 ```
 
