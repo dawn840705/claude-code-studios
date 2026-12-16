@@ -169,3 +169,4 @@ This skill is read-only — no files are written.
 - If verdict is APPROVED: run `/story-done [story-path]` to close the story.
 - If verdict is CHANGES REQUIRED: fix the issues and re-run `/code-review`.
 - If an ARCHITECTURAL VIOLATION is found: run `/architecture-decision` to record the correct approach.
+- To run reviews on a schedule (daily changed files, weekly full pass, a pre-approved daily cost cap, CRITICAL/HIGH confirmed against the code before they reach the inbox): `docs/scheduled-code-review.md`.

@@ -202,6 +202,9 @@ SCENARIOS = {
         ("gate-report-json", _sc_check_phase_json),
     ],
     "doc_relink.py": [("check-broken-links", _sc_doc_relink)],
+    # 대화 기록 폴더가 없는 경로(exit 3) — 한국어 + em-dash 메시지
+    "extract_user_messages.py": [("no-transcripts", lambda tmp: (
+        ["--out", os.path.join(tmp, "o.md"), "--project-dir", os.path.join(tmp, "없음")], tmp))],
     "lint_skills.py": [("non-compliant-skill", _sc_lint_skills)],
     "prepare_monolith_input.py": [("run-dir", _sc_prepare_monolith)],
     "reassemble_chunks.py": [("shrink-warning", _sc_reassemble)],

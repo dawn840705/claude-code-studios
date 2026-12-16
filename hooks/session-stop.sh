@@ -3,9 +3,10 @@
 # Records what was worked on for audit trail and sprint tracking
 
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-SESSION_LOG_DIR="production/session-logs"
 
-mkdir -p "$SESSION_LOG_DIR" 2>/dev/null
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/lib/session-log-dir.sh"
+studio_session_log_dir
 
 # Log recent git activity from this session (check up to 8 hours for long sessions)
 # --no-optional-locks on read commands: `git diff` writes .git/index.lock to

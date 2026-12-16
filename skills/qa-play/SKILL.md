@@ -166,3 +166,4 @@ The scene must be in Build Settings — each replay reloads it so state never le
 - **PASS + human 통과** → Phase 5, then `/story-done` with the run dir as the evidence path.
 - **CONCERNS / 판단 불가** → rewrite the case's Oracle, or move it to `/playtest-report`.
 - **BLOCKED** → fix the named cause and rerun Phase 1.
+- **Many runs to measure** (balance, progression) rather than one case to judge → run the bot in the editor without a build: `docs/engine/unity-editor-bot-runs.md`.

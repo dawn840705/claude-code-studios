@@ -14,6 +14,25 @@ paths:
 - Mock external dependencies — tests should be fast and deterministic
 - Every bug fix must have a regression test that would have caught the original bug
 
+## Checkers that copy or slice product code rot
+
+A checker that extracts methods from source and compiles them against
+hand-written stubs breaks whenever the product code it copies changes — and
+nobody notices until the day it is needed. ZZZ-Project (2026-12, PRs #199 and
+#224) shipped two repair PRs in four days for 5-7 such checkers, and two more
+were still failing to compile, each from a different feature merge.
+
+- **Run every checker on every merge (CI), or expect it to be broken when you
+  need it.** A checker that runs only "before the measurement" is a checker
+  you will be repairing on measurement day.
+- **Prefer testing the real assembly** (edit-mode / play-mode tests, a test
+  hook in the product code) over slicing source text. Slice only when there
+  is no other way in, and say why in the checker's header.
+- **A failed compile is "could not run" (exit 3), not a pass and not a
+  product bug.** Report it as such (`docs/deterministic-gates.md`).
+- When a feature PR changes code a checker slices, the same PR updates the
+  checker's stubs. If it cannot, it says so in the PR body.
+
 ## Examples
 
 **Correct** (proper naming + Arrange/Act/Assert):
