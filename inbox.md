@@ -232,3 +232,8 @@ skillListingBudgetFraction in user settings: False
   - 확인하지 않은 것: PlayerInput 컴포넌트·컨트롤 스킴이 가상 장치를 받아들이는지, URP 프로젝트, 마우스·UI 레이캐스트 클릭, 구 Input Manager 프로젝트.
 - **제안**: L1(브리지·snapshot·UI 클릭·expect·`/qa-play`·리플레이 러너)을 진행할 수 있다. 입력 주입 앞에 Game 뷰 포커스 단계를 필수로 넣는다. 다음 스파이크는 PlayerInput·URP(StarDiver 복사본)다.
 - **상태**: 반영됨 (e6fd66f) — L1: 브리지·`/qa-play`·`scripts/agent_qa.py`·PlayMode 리플레이. 별도 리뷰 결함 8건 반영 후 스파이크 프로젝트에서 재실측. 남은 것: L2(`press` 키 입력 — 입력 전 Game 뷰 포커스 필수, `call` 게임 함수), PlayerInput·URP·TextMeshPro 미검증, hera `exec` 승인은 드라이버가 고정 호출에 한해 `--yes` 로 넘긴다 · L2 반영 (1ff2552, PR #8) — `press`·`call` 구현. 2026-12-01 스파이크 실측: call·press(Scene 뷰 포커스 상태에서도 브리지가 같은 호출 안에서 재포커스)·PlayerInput Jump·TMP·리플레이 Test Runner 4/4 통과. 남은 것: URP, 게임패드·마우스, 배치모드 press, `FindType` 의 `AppDomain.GetAssemblies()` 경고(UAC0005)
+
+## 2026-12-16 · 출처: 매일 CCS 반영 후보 보고 (12-09~12-16 커밋 300건, PR 본문)
+- **무슨 일**: 다른 프로젝트 작업 기록을 훑어 후보 7건을 골랐다. ① 세션 로그가 프로젝트 저장소에 섞임(배찌네 떡볶이 «gitignore: 플러그인 세션 기록 폴더 제외», ZZZ «hook 로그가 잘못 들어간 것 빼기») ② Lectures 지침 하네스(`production/harness-daily/`) ③ ZZZ #196 에디터 배치모드 봇 ④ ZZZ #199·#224 소스 잘라 쓰는 검사기가 병합마다 깨짐 ⑤ AutoGameMarketing PR #1 쓰는 쪽을 나눈 지시함·현황 ⑥ AutoGameMarketing 주간 한도 0% 동안 예약 4건 실패 ⑦ ZZZ 매일 코드 리뷰와 하루 $8 상한.
+- **제안**: 일곱 건 모두 반영(마스터 2026-12-16 «모두 반영해»). 각 후보에 같이 보고한 위험(①끄는 법 ②사람 확인 ⑦비용 게이트)까지 처리.
+- **상태**: 반영됨 (e7e57a9) — v0.6.14. ①은 `hooks/lib/session-log-dir.sh`, 있는 `.gitignore` 를 덮지 않는 것이 opt-out. ②는 사람이 고르는 것이 기본이고 `## 결정 권한` 위임 때만 바로 반영. ③⑦은 문서(스크립트는 프로젝트 쪽에 둔다 — 이 저장소는 표준 라이브러리만). 상세는 CHANGELOG v0.6.14
