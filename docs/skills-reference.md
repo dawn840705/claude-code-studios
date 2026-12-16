@@ -1,6 +1,6 @@
 # Available Skills (Slash Commands)
 
-91 slash commands organized by phase. Type `/` in Claude Code to access any of them.
+92 slash commands organized by phase. Type `/` in Claude Code to access any of them.
 A few are cross-listed under more than one section, so the row count is higher
 than the command count.
 
@@ -114,6 +114,7 @@ than the command count.
 | `/playtest-report` | Generate a structured playtest report or analyze existing playtest notes |
 | `/lesson-log` | Extract lecture-worthy lessons from recent work into `Documents/Lessons/` (standard format) and update INDEX (see `rules/lesson-capture.md`) |
 | `/lesson-review` | Retrospective scan of commits/notes for missed lessons; regenerates INDEX and the curriculum map |
+| `/guideline-harness` | Pull only what the user typed from the session transcripts (`scripts/extract_user_messages.py`), keep the lasting rules, and propose them for the project guidelines — a person picks before anything is written unless `## 결정 권한` delegates it. Daily-schedulable: a day with no new messages stops at the script |
 | `/socratic` | Socratic tutoring on any artifact or concept — questions only, never the answer (safety override for data-loss/security/money) |
 
 ## Release

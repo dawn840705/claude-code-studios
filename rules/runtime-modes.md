@@ -136,6 +136,26 @@ then goes to a separate Claude subagent under the same § 4 brief, and the repor
 names the substitution: `reviewer: claude subagent (agy exit 3)`. Do not retry
 `agy` the same week, and do not hand the review to Codex.
 
+**When a weekly cap runs out under scheduled work** (any runtime). Scheduled
+tasks keep firing while the cap is empty and fail one by one; nothing re-runs
+them when the cap comes back. AutoGameMarketing (2026-12-14~16) lost four
+collection runs this way and recovered them by hand. So, in a project that runs
+scheduled work on a capped runtime:
+
+1. **Write down the cap state when it gets low** (remaining %, reset time, any
+   reset credit used) in the project's status file — one line, not a log.
+2. **Pause what can wait** (content production, bulk reads) before the cap hits
+   zero, instead of letting it fail. Keep the checks that only read and report.
+3. **Every run that failed while the cap was empty goes on a list** with its
+   time window. After the reset, re-run that list *for the windows it missed*
+   (a daily collection re-runs for the missed day, not today), then close it.
+4. A run that failed for the cap is **could not run (exit 3)**, never "nothing
+   to report". A report that says "no change" for a run that never ran is the
+   failure this rule exists for.
+5. Do not move the work to another runtime to dodge the cap unless the split
+   above already gives that runtime the work — the Antigravity fallback is the
+   one sanctioned substitution.
+
 Re-check these limits when a plan changes or a runtime starts hitting its cap
 early; the sources above are the place to start.
 

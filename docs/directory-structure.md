@@ -38,7 +38,7 @@
 │   │   └── agent-runs/              # One folder per agent run: steps.jsonl, result.json, screenshots, review.md (/qa-play)
 │   ├── human-actions.md             # Things only a person can do (rules/work-records.md § 2)
 │   ├── session-state/               # Ephemeral session state (gitignored)
-│   └── session-logs/                # Session audit trail (gitignored)
+│   └── session-logs/                # Session audit trail (hooks write a self-ignoring .gitignore; replace it to commit)
 └── tests/                           # Editor/PlayMode test assemblies
     └── agent-qa/                    # Promoted /qa-play runs, replayed by AgentQa.ReplayTests without an LLM
 ```
