@@ -60,7 +60,10 @@ result this turn needs before it can continue.
 ### What comes back is a subagent's report
 
 Codex output is held to the same rule as any agent's: it describes intent, not
-results. **Read the returned diff and run the gates before reporting done.** While Codex is writing,
+results. **Read the returned diff and run the gates before reporting done.** For art that
+replaces something already in the game, that includes a before/after capture of
+the same screen for a person to compare: if the new art does not beat the old on
+screen, it is not merged (`/asset-audit` Next Steps). While Codex is writing,
 nothing else edits its files ([`subagent-collaboration.md`](subagent-collaboration.md) § 2.1).
 
 ## Antigravity is a second CLI subagent — the reviewer (2026-11-27, 2026-12-12)

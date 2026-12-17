@@ -92,3 +92,4 @@ This skill is read-only — it produces a report but does not write files.
 - Fix naming violations using the patterns defined in CLAUDE.md.
 - Delete confirmed orphaned assets after manual review.
 - Run `/content-audit` to cross-check asset counts against GDD-specified requirements.
+- **Replacing art that is already in the game?** Capture the same screen before and after, side by side, and have a person compare them before merging. If the new art does not beat the old on screen, it does not go in. ZZZ-Project (2026-12-16~17) shipped a new title background, slanted slabs and camp decor, and reverted all three within a day (PRs #274, #277); no script can judge this.
