@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.17 — 2026-12-21
+
+무인 에디터 실행이 안내 창에 막히는 것을 다룬 패치다. 스킬 이름·슬래시 명령·산출물 경로는 그대로다.
+
+### Changed
+- **에이전트가 에디터를 열기 전에 모달 창을 띄우는 설정을 미리 채운다.** ZZZ-Project #307:
+  작업 폴더마다 새로 생기는 `PackageManagerSettings.asset` 에 scoped registry 가 없어
+  «Importing a scoped registry» 창이 떴고, hera 가 `blocked_by_dialog` 로 멈췄다.
+  `docs/engine/unity-editor-bot-runs.md` 에 절을 추가하고, `/qa-play` 사전 점검 4번에 이 경우를 넣었다.
+  어떤 창이 뜨는지는 버전·패키지마다 달라 원칙과 예시 하나만 넣었다.
+
 ## v0.6.16 — 2026-12-17
 
 그림 교체에 전후 대조 단계를 넣은 패치다. 스킬 이름·슬래시 명령·산출물 경로는 그대로다.

@@ -49,6 +49,9 @@ Run every check before touching the game. Each miss is **BLOCKED** with its fix.
 4. **Compiled.** `hera-agent-unity console --type error` is empty, then one probe:
    `python scripts/agent_qa.py step --project <p> '{"do":"snapshot"}'`. Exit 3 here means
    the define is missing, the editor is blocked, or there is a compile error — say which.
+   If hera reports `blocked_by_dialog`, a modal is waiting for a click nobody will make: find the
+   setting that raised it and pre-fill it before the editor opens next time
+   (`docs/engine/unity-editor-bot-runs.md` § 무인 실행 전에 창을 띄우는 설정을 미리 채운다).
 5. **Other work.** If another session or Codex is driving this project's editor, stop and
    ask. Entering Play mode under someone else's work breaks it.
 
