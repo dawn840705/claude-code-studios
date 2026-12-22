@@ -85,6 +85,13 @@ Read all string table files in `assets/data/strings/`. For each locale, check:
 - **Orphaned keys** — translation exists but nothing in `src/` references the key
 - **Stale translations** — source string changed after translation was written (flag for re-translation)
 - **Encoding** — non-ASCII characters present and font atlas supports them (flag if uncertain)
+- **Subset font coverage** — if the game ships subset fonts (CJK especially), every character in
+  every locale's strings **and** every symbol the code adds at runtime (`•` `✓` `✕`, numbering like `①`)
+  must be in the subset. Missing count must be **0**; anything else is FAIL, not "uncertain".
+  ZZZ-Project #299·#351: an iPhone build rendered broken glyphs — the JP subset lacked 8 characters,
+  the ZH subset 18, plus code-added symbols — and the subset had passed an eyeball check.
+  Counting needs a script that reads the font's character map (engine- and format-specific),
+  so it lives in the project; without one, report this check as **could not run**, not as passed.
 
 Report validation results grouped by locale and severity. This mode is read-only — no files are written.
 

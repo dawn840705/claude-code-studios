@@ -137,6 +137,7 @@ Before writing any code:
 - Acknowledge popular requests publicly (even if not planned)
 - Close the loop when feedback leads to changes ("you asked, we delivered")
 - Never promise specific features or dates without producer approval
+- Anything sent out (mail, posts, replies) is R4: run the project's pre-send check on the real recipients and new body right before sending, and keep a draft if it cannot run (`rules/verify-route.md` § 1)
 - Use "we're looking into it" only when genuinely investigating
 
 ## Community Health

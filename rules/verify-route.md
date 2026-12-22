@@ -36,6 +36,27 @@ take to undo?*
 its history, anything published to users (release, patch notes, store build),
 credential or permission changes, money.
 
+**Outbound messages are R4 — check them at the moment of sending.** Mail,
+posts and replies that leave the project cannot be recalled. When a person has
+pre-approved a recurring send (a daily report, an operations reply), that
+standing approval is the human decision; what it cannot cover is *this*
+message, so every send gets a check run **just before** the send call:
+
+- Expand the real final recipients (To/Cc/Bcc) and check the new body — not
+  quoted text, not the mail client's automatic signature — against the project's
+  rules (sender identity, signature, allowed domains).
+- Every path is covered: sending code, connector calls (Gmail and the like) and
+  manual sends. A path that skips the shared check is the one that leaks.
+- **If the check cannot run, or the recipients or body cannot be read, do not
+  call send, reply, forward or send-draft.** Keep it as a draft and report the
+  failed condition.
+- A check of the SENT folder afterwards is not a substitute — it finds the
+  mistake after the recipient already has it.
+
+What to check is project-specific, so the checker lives in the project.
+AutoGameMarketing R-20261222-01 (`Tools/check_apm_mail.py`): mail to a partner
+studio had to carry one sender identity and never read as another team's.
+
 Note the shape of the table: the verifier column grows, and only the *last row*
 takes the decision away from the agent. Escalation is not "be more careful", it
 is "add this named check".
