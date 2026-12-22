@@ -248,7 +248,7 @@ So in `split` mode, write everything worth keeping into the repository, by kind:
 
 | Kind | Home |
 |---|---|
-| Standing rule for both runtimes | the contract pair — `CLAUDE.md` ↔ `AGENTS.md`, same content in both |
+| Standing rule for both runtimes | `CLAUDE.md` — the one body. `AGENTS.md` points to it and summarises the core ([§ One body](#one-body-claudemd-agentsmd-points-to-it)) |
 | Settled call | the pinned-decision section ([`decision-lifecycle.md`](decision-lifecycle.md)) or an ADR |
 | Request from one runtime to the other | the project's inbox file |
 | Where work stands | `production/session-state/active.md` ([`work-records.md`](work-records.md)) |
@@ -258,6 +258,34 @@ Then turn the per-runtime memory off so nothing new lands there:
 `"autoMemoryEnabled": false` in the project's `.claude/settings.json`, and
 `memories = false` under `[features]` in the Codex config. That is the user's
 settings file — propose it, do not write it unasked.
+
+### One body: `CLAUDE.md`, `AGENTS.md` points to it
+
+Two files kept "the same" drift. ZZZ-Project's pair still carried the November
+role split and an old account months later (ZZZ #314, 2026-12-21); every rule
+had to be written twice and one copy was always behind. So the rules live in
+`CLAUDE.md` only, and `AGENTS.md` says where they are plus a short summary of
+what Codex cannot miss (its role, the paths it owns, what it must never touch).
+
+Neither CLI joins the two files for you:
+
+- **Codex does not follow links in `AGENTS.md`.** It loads one instruction file
+  per directory (`AGENTS.override.md` → `AGENTS.md` → `project_doc_fallback_filenames`)
+  and has no import syntax; a link is read only if the model chooses to open it
+  ([Codex docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
+  [openai/codex#8759](https://github.com/openai/codex/issues/8759)). So
+  `scripts/cli_agent.py codex` puts "read `CLAUDE.md` first" at the head of the
+  prompt whenever `CLAUDE.md` exists in `--cwd`. A Codex started by hand outside
+  this runner sees only the summary — keep the summary sufficient for art work.
+- **Claude Code reads `AGENTS.md` only when there is no `CLAUDE.md`** (2.1.277,
+  default "Project instructions" setting). With both present it reads `CLAUDE.md`
+  alone, so nothing Claude needs may live only in `AGENTS.md`.
+
+**Moving a project that kept two copies:** diff the files; carry into `CLAUDE.md`
+whatever `AGENTS.md` has that `CLAUDE.md` lacks — but a line that disagrees is
+stale on one side, so show it to the user instead of choosing; then rewrite
+`AGENTS.md` as pointer + summary. Old text stays in git history. That is a
+change to the project's own contract: propose it, do not do it unasked.
 
 **When handing work to the other runtime, put file links in the instruction.**
 The only thing either side reads without being told is its own contract file;
