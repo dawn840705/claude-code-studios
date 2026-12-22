@@ -252,3 +252,8 @@ skillListingBudgetFraction in user settings: False
 - **무슨 일**: 작업 폴더마다 새로 생기는 `PackageManagerSettings.asset` 에 scoped registry 가 없어 에디터를 열 때 «Importing a scoped registry» 창이 떴고, hera 가 `blocked_by_dialog` 로 멈췄다. 에디터를 열기 전에 템플릿으로 채워 해결했다.
 - **제안**: 무인 실행 전에 창을 띄우는 설정을 미리 채운다. 같은 시기 후보 M(에디터 빌려 쓰기 대기 줄)·N(서브셋 글꼴 누락 검사)은 아직 마스터 답을 기다린다.
 - **상태**: 반영됨 (7d53497) — v0.6.17
+
+## 2026-12-21 · 출처: 매일 CCS 반영 후보 보고 저녁 회차 (ZZZ #314)
+- **무슨 일**: ZZZ 의 CLAUDE.md·AGENTS.md 에 11월 역할 분담과 옛 계정 정보가 그대로 남아 있었다. CLAUDE.md 를 본문으로, AGENTS.md 는 가리키기+요약으로 바꿨다. CCS 는 "두 파일 같은 내용"을 규칙으로 두고 있어 반대 방향이었다.
+- **제안**: 본문은 CLAUDE.md 하나. 마스터 «걱정되는 점 확인하고 반영해» — 확인 결과 Codex 는 AGENTS.md 링크를 따라가지 않고(가져오기 문법 없음), Claude Code 는 CLAUDE.md 가 있으면 AGENTS.md 를 읽지 않는다. 그래서 cli_agent.py 가 Codex 프롬프트 앞에 CLAUDE.md 를 먼저 읽으라는 줄을 붙이고, 기존 두 벌 프로젝트는 서로 다른 줄을 사람이 고르게 했다.
+- **상태**: 반영됨 (4f126b2) — v0.6.18
