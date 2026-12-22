@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.6.18 — 2026-12-22
+
+지침 본문을 `CLAUDE.md` 하나로 모은 패치다. 스킬 이름·슬래시 명령·산출물 경로는 그대로다.
+
+### Changed
+- **본문은 `CLAUDE.md` 하나, `AGENTS.md` 는 가리키기와 핵심 요약만.** ZZZ-Project #314: 두 파일을
+  "같은 내용"으로 두었더니 11월 역할 분담과 옛 계정 정보가 한쪽에 남아 있었다.
+  `rules/runtime-modes.md` 표와 새 절 § One body, `rules/work-records.md`, `/guideline-harness`(이제 `AGENTS.md` 에 같은 줄을 복사하지 않는다).
+- **`scripts/cli_agent.py codex` 가 `--cwd` 에 `CLAUDE.md` 가 있으면 프롬프트 앞에 "CLAUDE.md 를 먼저 읽어라"를 붙인다.**
+  Codex 는 `AGENTS.md` 의 링크를 따라가지 않고 가져오기 문법도 없다. 이 실행기 밖에서 손으로 띄운 Codex 는 요약만 본다.
+
+### Migration
+- 두 파일을 같은 내용으로 쓰던 프로젝트: 차이를 비교해 `AGENTS.md` 에만 있는 줄은 `CLAUDE.md` 로 옮기되,
+  서로 다른 줄은 사용자에게 보여 고르게 한 뒤 `AGENTS.md` 를 가리키기+요약으로 바꾼다. 자동으로 하지 않는다.
+
 ## v0.6.17 — 2026-12-21
 
 무인 에디터 실행이 안내 창에 막히는 것을 다룬 패치다. 스킬 이름·슬래시 명령·산출물 경로는 그대로다.

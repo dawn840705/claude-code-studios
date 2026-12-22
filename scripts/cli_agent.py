@@ -41,6 +41,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from console_encoding import force_utf8  # noqa: E402
 
 DEFAULT_TIMEOUT_S = {"codex": 1800, "agy": 600}
+CLAUDE_MD_FIRST = ("작업 전에 이 폴더의 CLAUDE.md 를 읽고 그 규칙을 따른다. "
+                   "AGENTS.md 는 그 요약일 뿐이다.\n\n")
 EXIT_OK, EXIT_CANNOT_RUN = 0, 3
 
 
@@ -51,7 +53,11 @@ def build_command(tool: str, binary: str, a: argparse.Namespace) -> list[str]:
                "--skip-git-repo-check", "-o", a.out]
         if a.effort:
             cmd += ["-c", f"model_reasoning_effort={a.effort}"]
-        return cmd + [a.prompt]
+        prompt = a.prompt
+        if os.path.isfile(os.path.join(a.cwd, "CLAUDE.md")):
+            # Codex 는 AGENTS.md 의 링크를 따라가지 않는다. 본문은 CLAUDE.md 다.
+            prompt = CLAUDE_MD_FIRST + prompt
+        return cmd + [prompt]
     cmd = [binary, "-p", a.prompt, "--model", a.model,
            "--mode", "plan", "--output-format", "json"]
     if a.effort:

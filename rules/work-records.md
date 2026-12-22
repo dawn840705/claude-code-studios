@@ -93,7 +93,7 @@ AutoGameMarketing(2026-12-16, PR #1)의 실례:
 | `Inbox_현황.md` | 맥미니 총괄만 | 사장님·클라우드 |
 
 - 상대 파일에 답하고 싶으면 내 파일에 적고 상대 항목 번호(`R-20261216-01` 같은)를 단다.
-- 쓰는 쪽을 파일 머리 한 줄과 계약서(`CLAUDE.md`·`AGENTS.md`)에 적는다.
+- 쓰는 쪽을 파일 머리 한 줄과 `CLAUDE.md` 에 적는다. `AGENTS.md` 는 `CLAUDE.md` 를 가리키기만 한다(`rules/runtime-modes.md` § One body).
 - 쓰기 전 `git pull --rebase`, 쓴 뒤 바로 푸시한다. 쓰는 쪽이 하나면 이 둘로 충돌이 없다.
 - 기존 공용 `Inbox.md` 는 없애지 않아도 된다. 새로 생기는 **왕복** 기록만 나눈다.
 

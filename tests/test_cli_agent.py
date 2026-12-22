@@ -143,3 +143,15 @@ def test_missing_cli_exits_3(tmp_path):
                         "--cwd", str(tmp_path), "--out", str(tmp_path / "o.md")],
                        env=env, capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 3
+
+
+def test_codex_prompt_points_to_claude_md_when_present(fakebin, tmp_path):
+    out = str(tmp_path / "o.md")
+    r = run(fakebin, tmp_path, "codex", "draw", "--model", "m", "--cwd", str(tmp_path), "--out", out)
+    assert r.returncode == 0, r.stderr
+    assert seen(tmp_path)["args"][-1] == "draw"
+    (tmp_path / "CLAUDE.md").write_text("rules", encoding="utf-8")
+    r = run(fakebin, tmp_path, "codex", "draw", "--model", "m", "--cwd", str(tmp_path), "--out", out)
+    assert r.returncode == 0, r.stderr
+    last = seen(tmp_path)["args"][-1]
+    assert last.startswith("작업 전에 이 폴더의 CLAUDE.md") and last.endswith("draw")

@@ -69,7 +69,9 @@ python -I "<plugin>/scripts/extract_user_messages.py" \
 바로 넣고 보고한다. 보류 항목은 위임이 있어도 사람에게 간다.
 
 넣는 자리: 프로젝트 지침 문서의 맨 위 절(원문 인용·규칙·적용 범위) + `CLAUDE.md` 맨 위
-목록에 한 줄. `AGENTS.md` 가 짝으로 있으면 같은 줄을 넣는다.
+목록에 한 줄. `AGENTS.md` 에는 같은 줄을 복사하지 않는다 — 본문은 `CLAUDE.md` 하나다
+(`rules/runtime-modes.md` § One body). 새 규칙이 `AGENTS.md` 요약(Codex 역할·소유 경로·금지)을
+바꿀 때만 그 요약을 고친다.
 반영이 끝나면 그때 상태를 옮긴다:
 
 ```bash
