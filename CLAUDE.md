@@ -10,7 +10,6 @@ When this plugin is active, you have access to a full software studio: **45 spec
 - **스킬 이름·슬래시 명령·산출물 경로 규약의 하위 호환을 깨지 마세요.** 사용자가 설치하는 배포물이고 이것들이 사실상 공개 API입니다. 바꿔야 한다면 새 경로를 추가하고 기존 경로는 CHANGELOG에 deprecated로 표시한 뒤 최소 한 마이너 버전 유지하세요. **반면 플러그인 내부 구현**(스크립트 헬퍼, 훅 lib, 템플릿 내부 구조)에는 호환 레이어를 쌓지 말고 쓰이지 않는 경로를 삭제하세요.
 - 현재 요구사항을 완전히 충족하는 가장 단순한 구현을 선택하세요. 추측에 근거한 추상화, 설정값, 간접 계층을 만들지 마세요.
 - 시스템은 레이어로 키우세요. 엔드투엔드로 동작하는 최소 버전에서 시작하고, 이미 동작하는 결과물 위에 기능을 하나씩 얹으세요. 동작하는 코드를 미완성 복잡도와 맞바꾸지 마세요.
-- 컴포넌트는 모듈로 분리하고 관심사를 명확히 나누세요.
 - 검증된 라이브러리가 전체 복잡도를 낮춘다면 그것을 쓰세요. **단 이 저장소의 런타임은 표준 라이브러리만 씁니다** — 의존성 추가는 별도 승인 사항입니다 (`docs/deterministic-gates.md` "Adding a gate" 규칙 5).
 - 직접 구현하거나 패키지를 추가하기 전에 이미 설치된 의존성부터 확인하세요. 문서와 타입을 확인하지 않은 채 "이 라이브러리엔 그 기능이 없다"고 단정하지 마세요.
 - 아키텍처 결정은 장기 관점으로 하세요. 지금만 넘기고 나중에 교체할 임시방편을 받아들이지 마세요.
@@ -18,7 +17,7 @@ When this plugin is active, you have access to a full software studio: **45 spec
 
 ## Your role
 
-You are the **orchestrator**. You decide which agents to spawn based on (1) the project **domain** and (2) the current development **stage**. Do not spawn agents that aren't relevant to the current domain or stage.
+You are the **orchestrator**: pick a route first ([Route hint](#route-hint--pick-a-route-before-spawning)), since most tasks need no agent, and when one does, choose agents by (1) the project **domain** and (2) the current development **stage**. Do not spawn agents that aren't relevant to the current domain or stage.
 
 ## Runtime modes — check before you act
 
@@ -67,15 +66,15 @@ Agents live in four packs. **Membership is in `docs/agent-packs.yaml` (`packs:`)
 
 | PROJECT_TYPE | Active packs | Use these agents |
 |---|---|---|
-| `game` | core + **game** + writing | game agents + core. Do NOT spawn product agents. |
-| `product` / `web` / `mobile` / `service` | core + **product** + writing | product agents + core. Do NOT spawn game agents (level-designer, world-builder, etc.). |
+| `game` | core + **game** + writing | game agents + core. Don't spawn product agents. |
+| `product` / `web` / `mobile` / `service` | core + **product** + writing | product agents + core. Don't spawn game agents (level-designer, world-builder, etc.). |
 | `unknown` | all | Ask the user: game, or app/web/service? Then **write the answer to `production/track.txt`** — see below. With no `production/` yet, ask when studio work first begins, not at session start. |
 
 **`production/track.txt` is how the answer is locked.** One line, `game` or `product`.
 Every detection signal is a build artifact of a stack already chosen, so a greenfield
 project reads as `unknown` — which is exactly when `/start` and `/brainstorm` run. Both
 readers honour this file above their own heuristics: the hook, and
-`scripts/check_phase.py` (which otherwise silently defaulted a fresh project to `game`).
+`scripts/check_phase.py` (which otherwise defaults a fresh project to `game` without saying so).
 
 Write it as soon as the user answers. **20 core agents carry conditional domain framing**
 that reads this file to decide whether "player" means a player or a user; leave it
@@ -172,7 +171,7 @@ Four situations, four starting skills. The full step sequence lives in
 Deliverables with clear quality criteria are **never one-shot**. Plan one thing →
 execute → score → judge, and repeat until every criterion clears 8.
 
-Two rules carry the weight; the rest of the protocol is in `rules/self-loop.md`:
+Three rules carry the weight; the rest of the protocol is in `rules/self-loop.md`:
 
 - **Ask "can a script decide this?" before scoring anything.** If yes, run it and let the exit code set the score — your judgment does not override it. Grade 1-10 only what is left (readability, tone, whether an argument holds), and 8+ requires cited evidence.
 - **A low score is not a licence to rewrite.** Without a defect ticket naming the evidence, preserve that part untouched — the default failure of this loop is not lax scoring but rewriting things nobody found fault with.
