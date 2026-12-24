@@ -57,6 +57,7 @@ namespace AgentQa
         public string scene;
         public int frame;
         public bool playing;
+        public string project;    // project root of the editor that answered
         public Element[] elements = new Element[0];
     }
 
@@ -439,6 +440,7 @@ namespace AgentQa
                 scene = SceneManager.GetActiveScene().name,
                 frame = Time.frameCount,
                 playing = Application.isPlaying,
+                project = System.IO.Path.GetDirectoryName(Application.dataPath),
             };
         }
 
