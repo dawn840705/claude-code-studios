@@ -96,6 +96,22 @@ Delegate to **release-manager** + **devops-engineer**:
 - Deploy to production
 - Monitor for 48 hours post-release
 
+**The production folder takes no direct commits.** Everything reaches it from the
+repository. An emergency fix made there is pushed to the repository right away, so the
+next deploy does not meet it as a conflict.
+
+**If the deploy meets a conflict** (commits the production folder has that the target
+lacks), stop the deploy and leave production untouched. Then:
+1. Resolve it in an isolated copy, keeping both sides. Never delete, skip or loosen a test to pass.
+2. Report per conflicting file: production's change, the target's change, the merged result.
+3. Full test pass, a database backup confirmed and the revert commit named — then stop and
+   ask for a new go. The first go did not cover a merge nobody has seen.
+4. Do not deploy at all if keeping one side means dropping the other's feature, the
+   database schema changes or the deploy cannot be reverted, login or access behaviour
+   changes, or any test fails. Report it as needing a decision.
+
+AutoGameMarketing R-20261224-01~04: production-only commits met a PR in 7 files.
+
 Delegate to **community-manager** (in parallel with deployment):
 - Finalize patch notes using `/patch-notes [version]`
 - Prepare launch announcement (store page updates, social media, community post)

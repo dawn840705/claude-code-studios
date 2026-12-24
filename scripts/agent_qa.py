@@ -124,7 +124,30 @@ def call_bridge(project: str, step: dict) -> dict:
     if not isinstance(data, dict) or data.get("sentinel") != SENTINEL:
         hint = (out or proc.stderr.strip())[:300]
         raise CannotRun(f"no bridge answer (is the AGENT_QA define set and the editor playing?): {hint}")
+    check_project(project, data.get("project"))
     return data
+
+
+_warned_no_project = False
+
+
+def same_path(a: str, b: str) -> bool:
+    norm = lambda p: os.path.normcase(os.path.normpath(os.path.abspath(p)))
+    return norm(a) == norm(b)
+
+
+def check_project(expected: str, answered) -> None:
+    """With several editors open, a call can land in another project's editor (ZZZ #427)."""
+    global _warned_no_project
+    if not answered:
+        if not _warned_no_project:
+            print("warning: bridge does not report its project (old copy) — cannot confirm the editor "
+                  "is this project's; recopy templates/unity/agent-qa/", file=sys.stderr)
+            _warned_no_project = True
+        return
+    if not same_path(expected, answered):
+        raise CannotRun(f"the editor that answered is {answered!r}, not --project {expected!r} — "
+                        "another project's editor took the call; nothing more is sent")
 
 
 # ---------------------------------------------------------------- validation

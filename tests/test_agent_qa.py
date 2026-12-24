@@ -51,7 +51,8 @@ if step["do"] == "checkpoint":
     open(step["path"], "wb").write(b"png")
 print(json.dumps({"sentinel": "__AGENT_QA_OK__", "run": step.get("run"), "id": step.get("id", 0),
                   "status": status, "detail": "fake", "scene": "Shop", "frame": n,
-                  "playing": mode != "notplaying", "elements": []}))
+                  "playing": mode != "notplaying", "elements": [],
+                  **({"project": os.environ["FAKE_PROJECT"]} if os.environ.get("FAKE_PROJECT") else {})}))
 '''
 
 MACRO = {
@@ -329,3 +330,18 @@ def test_promote_keeps_press_and_call_fields(tmp_path, env):
     assert run(["promote", str(run_dir), "--tc", "T", "--scene", "S", "--to", str(dest)], env).returncode == 0
     steps = json.loads(dest.read_text(encoding="utf-8"))["steps"]
     assert steps[0]["args"] == ["100"] and steps[1]["key"] == "space" and steps[1]["hold_s"] == 0.2
+
+
+def test_step_from_another_projects_editor_cannot_run(tmp_path, env):
+    mine, other = tmp_path / "Mine", tmp_path / "Other"
+    r = run(["step", "--project", str(mine), '{"do":"snapshot"}'], dict(env, FAKE_PROJECT=str(other)))
+    assert r.returncode == 3
+    assert "another project" in r.stderr
+    r = run(["step", "--project", str(mine), '{"do":"snapshot"}'], dict(env, FAKE_PROJECT=str(mine) + os.sep))
+    assert r.returncode == 0, r.stderr
+
+
+def test_old_bridge_without_project_only_warns(env):
+    r = run(["step", "--project", "P", '{"do":"snapshot"}'], env)
+    assert r.returncode == 0
+    assert "does not report its project" in r.stderr

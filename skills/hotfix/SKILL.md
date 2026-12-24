@@ -138,6 +138,7 @@ Next: /bug-report verify [BUG-ID] after deploy to confirm resolution
 ### Rules
 - Hotfixes must be the MINIMUM change to fix the issue — no cleanup, no refactoring
 - Every hotfix must have a rollback plan documented before deployment
+- Never commit in the production folder. A fix made there under pressure goes to the repository at once; a deploy that meets one as a conflict follows `/team-release` Phase 6
 - Hotfix branches merge to BOTH the release branch AND the development branch
 - All hotfixes require a post-incident review within 48 hours
 - If the fix is complex enough to need more than 4 hours, escalate to `technical-director`
