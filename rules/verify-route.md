@@ -52,6 +52,12 @@ message, so every send gets a check run **just before** the send call:
   failed condition.
 - A check of the SENT folder afterwards is not a substitute — it finds the
   mistake after the recipient already has it.
+- **Every send leaves one log line**: time, which session or routine, which path
+  (code, connector, manual), the check result. Then compare the SENT folder with
+  that log: a sent item with no line is a path that skips the check — report it
+  at once. Mark mail a person sent by hand, or it shows up as a bypass too.
+  AutoGameMarketing 12-25: two mails went out in the wrong name after the check
+  existed, and with no record of the send nobody could find the path.
 
 What to check is project-specific, so the checker lives in the project.
 AutoGameMarketing R-20261222-01 (`Tools/check_apm_mail.py`): mail to a partner
